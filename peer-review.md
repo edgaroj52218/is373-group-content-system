@@ -9,9 +9,11 @@ Owner: Steven. Reviewer: Teammate 2. The issue text below is ready to send to a 
 
 ### Message to send
 
-> Could you try our Linux networking guide as someone doing their first Ubuntu lab? Open the sketch linked below. Imagine that your VM reaches a lab service by IP address and that a lookup of its full hostname returns an error. Starting at the first table, follow the link you would choose. What command does your card suggest? Open its source and tell us what that command can actually establish. You can do this with just the sketch.
+Attach `sketch.md` when sending this message while the Plan is local.
+
+> Hey, could you try the attached Linux networking sketch for our IS373 Plan? Imagine your Ubuntu VM reaches a lab service by IP address, but looking up its full hostname returns an error. Start at the first table and follow the choice you would make. Which card did you pick, what command would you try next, and what does its linked source say the command tells you?
 >
-> Please question one assumption we made. For example, what would you need from the lab sheet to decide whether the settings are correct? Tell us which step you took, where you got stuck, and one change you would make. Please use the sample scenario and leave out real network details.
+> Please challenge one assumption we made. For example, would you know which DNS server to expect from the lab instructions? Reply with the step you took, anything that was unclear, and one change you would suggest. You can do the walkthrough without running commands or sharing any real network settings.
 
 [Open the local sketch](sketch.md#start-the-walkthrough)
 

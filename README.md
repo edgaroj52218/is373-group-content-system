@@ -13,7 +13,8 @@ An introductory networking student can reach a lab service by IP address on an U
 | [Checks and evidence](#checks-and-evidence) | Observations from Plan and the tests proposed for Build. |
 | [Peer issue draft](peer-review.md#local-issue) · [Peer decision record](peer-review.md#team-decision) | Walkthrough to give a classmate and the place to record their challenge and the team response. |
 | [Repository root, local](./) | This README is the shared record. Edit this Plan in place for later reviews. |
-| GitHub Plan URL, planned | `https://github.com/edgaroj52218/review1-plan-group/blob/main/README.md#plan` assumes Steven’s account and the requested repository name. Confirm after publication. |
+| [GitHub repository](https://github.com/edgaroj52218/review1-plan-group) | The team repository exists. Its README displayed only the repository title when checked on December 2, 2026. |
+| GitHub Plan link, planned | [Plan on main](https://github.com/edgaroj52218/review1-plan-group/blob/main/README.md#plan) will point to this section after the team adds the Plan to GitHub. |
 | Hosted demo, planned at Build | No URL assigned. Use the local sketch for Plan. |
 
 ### What the reader sees
