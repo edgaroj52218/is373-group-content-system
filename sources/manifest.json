@@ -1,0 +1,25 @@
+{
+  "note": "Permitted sources. BLS publications are U.S. government works in the public domain. Every pathway fact cites one of these IDs.",
+  "sources": [
+    {
+      "id": "BLS-OOH-ISA",
+      "title": "Occupational Outlook Handbook: Information Security Analysts",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm",
+      "data_year": "May 2025 pay; 2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-05",
+      "checked_by": "Mohamad Hammoudeh"
+    },
+    {
+      "id": "BLS-OOH-CSS",
+      "title": "Occupational Outlook Handbook: Computer Support Specialists",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/ooh/computer-and-information-technology/computer-support-specialists.htm",
+      "data_year": "May 2025 pay; 2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-05",
+      "checked_by": "Mohamad Hammoudeh"
+    }
+  ]
+}
