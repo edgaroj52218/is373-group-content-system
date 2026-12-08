@@ -26,7 +26,7 @@ Career Pathway Explorer helps undergraduate IT students turn their interests int
 Pathway pages use `status` and `reviewer` fields. Drafts can be reviewed in GitHub, and the matcher returns only `published` pages. Publication requires a reviewer other than the author. The author and reviewer use the pull request to record evidence, revisions, and the decision before the merged content is imported for the hosted site.
 
 - **Publishing example.** The IT Support pathway was reviewed and marked published in Git. Hosted import of that revision still needs verification. [IT Support PR](https://github.com/edgaroj52218/is373-group-content-system/pull/1)
-- **Editorial workflow.** The open workflow PR adds a review checklist, a pull-request template, and draft Data Analyst and Cloud Engineer pages. The drafts document how their titles relate to broader BLS occupations. [Editorial workflow PR](https://github.com/edgaroj52218/is373-group-content-system/pull/2)
+- **Editorial workflow.** Use the pull-request template to record citation checks, independent review, and publication evidence. The Data Analyst and Cloud Engineer drafts document how their titles relate to broader BLS occupations. [Content review workflow](docs/content-review.md) · [Editorial workflow PR](https://github.com/edgaroj52218/is373-group-content-system/pull/2)
 
 ## Run locally
 

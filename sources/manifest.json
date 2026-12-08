@@ -20,6 +20,36 @@
       "license": "Public domain (U.S. government work)",
       "checked": "2026-12-05",
       "checked_by": "Mohamad Hammoudeh"
+    },
+    {
+      "id": "BLS-OOH-DS",
+      "title": "Occupational Outlook Handbook: Data Scientists",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/ooh/math/data-scientists.htm",
+      "data_year": "May 2025 pay; 2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-06",
+      "checked_by": "Fangze Wang"
+    },
+    {
+      "id": "BLS-OOH-ORA",
+      "title": "Occupational Outlook Handbook: Operations Research Analysts",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/ooh/math/operations-research-analysts.htm",
+      "data_year": "May 2025 pay; 2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-06",
+      "checked_by": "Fangze Wang"
+    },
+    {
+      "id": "BLS-OOH-CNA",
+      "title": "Occupational Outlook Handbook: Computer Network Architects",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/ooh/computer-and-information-technology/computer-network-architects.htm",
+      "data_year": "May 2025 pay; 2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-06",
+      "checked_by": "Fangze Wang"
     }
   ]
 }

@@ -38,7 +38,8 @@ def test_import_counts_and_reimport_no_duplicates(tmp_path, db):
     import_all(make_root(tmp_path / "again"), db)
     with connect(db) as c:
         assert c.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == first
-        assert c.execute("SELECT COUNT(*) FROM pathways").fetchone()[0] == 2
+        expected = len(list((ROOT / "pathways").glob("*.md")))
+        assert c.execute("SELECT COUNT(*) FROM pathways").fetchone()[0] == expected
 
 
 @pytest.mark.parametrize("interests,expected", [
