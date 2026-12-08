@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Pathway Explorer</title>
+<link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+</head>
+<body><main>
+<header><p class="eyebrow">IT CAREER EXPLORATION</p><h1>Find a career that fits your interests.</h1><p>Explore IT pathways, understand the match, and check the original career sources.</p></header>
+<section class="panel" aria-labelledby="search-title"><h2 id="search-title">What do you enjoy doing?</h2>
+<form id="search"><label for="interests">Your interests</label><textarea id="interests" rows="3" maxlength="300" required aria-describedby="privacy" placeholder="Example: troubleshooting networks and working with servers"></textarea><p id="privacy">Use general interests only. Do not enter names, student IDs, contact details or other private information.</p><button id="submit" type="submit">Find pathways</button></form></section>
+<section aria-labelledby="results-title"><h2 id="results-title">Suggested pathways</h2><p id="status" role="status" aria-live="polite" aria-atomic="true">Enter your interests to get started.</p><div id="results"></div></section>
+<footer>Results are starting points for research, not a measure of aptitude or a guarantee of employment.</footer>
+</main></body></html>
