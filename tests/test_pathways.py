@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -15,9 +16,10 @@ def make_root(tmp_path, publish=True, edit=None):
     shutil.copytree(ROOT / "pathways", r / "pathways")
     for p in (r / "pathways").glob("*.md"):
         s = p.read_text()
-        if publish:
-            s = s.replace("status: draft", "status: published").replace(
-                "reviewer:\n", "reviewer: Test Reviewer\n")
+        status = "published" if publish else "draft"
+        reviewer = "Test Reviewer" if publish else ""
+        s = re.sub(r"^status:.*$", f"status: {status}", s, flags=re.M)
+        s = re.sub(r"^reviewer:.*$", f"reviewer: {reviewer}", s, flags=re.M)
         if edit:
             s = edit(p.name, s)
         p.write_text(s)
@@ -37,7 +39,8 @@ def test_import_counts_and_reimport_no_duplicates(tmp_path, db):
     import_all(make_root(tmp_path / "again"), db)
     with connect(db) as c:
         assert c.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == first
-        assert c.execute("SELECT COUNT(*) FROM pathways").fetchone()[0] == 2
+        expected = len(list((ROOT / "pathways").glob("*.md")))
+        assert c.execute("SELECT COUNT(*) FROM pathways").fetchone()[0] == expected
 
 
 @pytest.mark.parametrize("interests,expected", [

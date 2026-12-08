@@ -26,3 +26,14 @@ Interests are short and use everyday words ("fixing computers", "helping people"
 
 ## Hosted
 https://pathways.mohammedhammoudeh.duckdns.org (Traefik on the course droplet). Check: `scripts/hosted-check.sh <url>`.
+
+
+## Editorial review and publication
+
+See [Content review workflow](docs/content-review.md) for the
+author checklist, independent review procedure, publication
+statuses, and verification requirements.
+
+Use the pull request template when submitting pathway content.
+Draft and approved pages remain excluded from matching results
+until independently reviewed, published, and imported.
