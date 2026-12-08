@@ -1,9 +1,9 @@
 ---
 id: PW-SUPPORT
 title: IT support / Computer user support specialist (help desk)
-status: draft
+status: published
 author: Mohamad Hammoudeh
-reviewer:
+reviewer: Edgar Ojeda
 tags: troubleshooting, helping people, customer service, hardware, software, fixing computers, training users, help desk, printers, communication
 sources: BLS-OOH-CSS
 ---
