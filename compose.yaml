@@ -1,0 +1,18 @@
+services:
+  pathways:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - pathways-data:/srv/data
+    networks: [hosting_default]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.pathways.rule=Host(`pathways.mohammedhammoudeh.duckdns.org`)
+      - traefik.http.routers.pathways.entrypoints=websecure
+      - traefik.http.routers.pathways.tls.certresolver=le
+      - traefik.http.services.pathways.loadbalancer.server.port=8000
+volumes:
+  pathways-data:
+networks:
+  hosting_default:
+    external: true
