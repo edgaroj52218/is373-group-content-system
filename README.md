@@ -1,76 +1,111 @@
 # Career Pathway Explorer
 
+Career Pathway Explorer helps undergraduate IT students turn their interests into career options they can research. A student enters an interest such as `network troubleshooting and servers`, reviews up to three suggested pathways, reads why each one matched, and opens the original source behind a claim.
+
+**NJIT IS373 · Group Content System**
+
+[Review 1 Plan](#plan) · [Run locally](#run-locally) · [Frontend prototype](career-pathway/frontend/README.md) · [Review and publishing](#review-and-publishing)
+
+## Team contributions
+
+| Member | System contribution | Career pathways | Independent review |
+| --- | --- | --- | --- |
+| Mohamad Hammoudeh | Registers original sources, builds the content importer and TF-IDF match API, and maintains backend hosting. | SOC Analyst and IT Support | Fangze reviews sources and import. Edgar reviews the API integration. |
+| Edgar Ojeda | Builds student search, result explanations, and source links, and checks keyboard and phone usability. | Network and Computer Systems Administrator and Software Developer | Mohamad reviews the API integration. Fangze reviews content and accessibility. |
+| Fangze Wang | Defines the GitHub pull-request review and publishing workflow, citation checklist, and review evidence. | Data Analyst and Cloud Engineer | Edgar reviews the workflow and content. Mohamad reviews source and import compatibility. |
+
+## How a source reaches the student
+
+1. **Register the source.** The manifest records the publisher, original URL, reuse terms, and date checked. Current career sources come from the U.S. Bureau of Labor Statistics (BLS). [Backend source manifest](https://github.com/edgaroj52218/is373-group-content-system/blob/main/sources/manifest.json) · [Career source register](career-pathway/sources.md)
+2. **Write and review a pathway.** Factual sections cite registered source IDs. Authors label personal experience and judgments. A teammate checks the occupation, wording, figures, dates, reuse terms, and links in a pull request.
+3. **Import and match.** The importer validates citations and publication metadata, then stores section-level TF-IDF vectors in SQLite. The API ranks published pathways by their best-matching section and returns up to three results. The current threshold is 0.06 cosine similarity.
+4. **Explain and link.** The API returns a matched section, cited facts, and original source links. The student-facing prototype is designed to show those links with a short explanation. Adapting the prototype to the backend response and verifying the full flow are pending.
+
+## Review and publishing
+
+Pathway pages use `status` and `reviewer` fields. Drafts can be reviewed in GitHub, and the matcher returns only `published` pages. Publication requires a reviewer other than the author. The author and reviewer use the pull request to record evidence, revisions, and the decision before the merged content is imported for the hosted site.
+
+- **Publishing example.** The IT Support pathway was reviewed and marked published in Git. Hosted import of that revision still needs verification. [IT Support PR](https://github.com/edgaroj52218/is373-group-content-system/pull/1)
+- **Editorial workflow.** The open workflow PR adds a review checklist, a pull-request template, and draft Data Analyst and Cloud Engineer pages. The drafts document how their titles relate to broader BLS occupations. [Editorial workflow PR](https://github.com/edgaroj52218/is373-group-content-system/pull/2)
+
+## Run locally
+
+### Backend
+
+From a checkout that includes the backend files, run these commands at the repository root.
+
+```sh
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m app.importer
+python -m uvicorn app.main:app --reload
+```
+
+Open the [local backend test page](http://127.0.0.1:8000/try). The `GET /api/match?q=...` endpoint returns `interests`, `results`, and `message`. A result includes the matched section, cited facts, and source links. Use synthetic interests for testing.
+
+The configured deployment uses Traefik on the course droplet. Run the hosted smoke check from Bash with `bash scripts/hosted-check.sh https://pathways.mohammedhammoudeh.duckdns.org`. Verifying the deployed revision and the integrated frontend remains part of Build. [Hosted backend test page](https://pathways.mohammedhammoudeh.duckdns.org/try) · [Smoke-check script](https://github.com/edgaroj52218/is373-group-content-system/blob/main/scripts/hosted-check.sh)
+
+### Frontend prototype
+
+The standalone [frontend prototype](career-pathway/frontend/README.md) includes launch instructions and an isolated Playwright test. The fixture uses a proposed `matches` and `reason` structure. The current backend uses `results` and matched-section fields. Connecting them and testing source navigation against live results are part of Build.
+
 ## Plan
 
-**Review 1 | Educational content publishing | Revised December 6, 2026**
+**Review 1 · Educational content publishing · Revised December 6, 2026**
 
-Shared team record: [GitHub](https://github.com/edgaroj52218/is373-group-content-system). The revised Plan is a draft on Edgar's `edgar-review1` branch until reviewed and merged. The [previous Linux networking plan](plan-linux-networking.md) remains part of this record, as do its original sketch, sources and peer-review files. The change is a team decision reported by Edgar; confirmation of any required instructor approval is pending.
+The team changed the project from a Linux networking lab guide to career exploration. The [previous Linux networking plan](plan-linux-networking.md) preserves the original proposal. Confirmation of any instructor approval required for the scope change is pending.
 
-| Record | Location |
-|---|---|
-| Sources and evidence | [Career source register](career-pathway/sources.md) |
-| Student task and sketch | [Sketch](career-pathway/sketch.md) |
-| Peer challenge and decision | [Peer review record](career-pathway/peer-review.md) |
-| Draft career pages | [Network and systems administration](career-pathway/pathways/network-systems-administrator.md), [Software development](career-pathway/pathways/software-developer.md) |
-| Frontend | [Prototype and API notes](career-pathway/frontend/README.md) |
-| Checks | [Evidence and planned tests](career-pathway/checks.md) |
-| Live site | Team backend reportedly hosted; actual URL and integration not yet verified in this record. Local prototype: `http://localhost:8000/career-pathway/frontend/` (planned local URL). |
+| Review material | Location |
+| --- | --- |
+| Student journey | [Search sketch](career-pathway/sketch.md) |
+| Original sources, dates, and reuse | [Career source register](career-pathway/sources.md) |
+| Career content | [Network and systems administration draft](career-pathway/pathways/network-systems-administrator.md) · [Software development draft](career-pathway/pathways/software-developer.md) |
+| Observations and planned acceptance checks | [Checks and evidence](career-pathway/checks.md) |
+| Peer question and decision | [Peer review record](career-pathway/peer-review.md) |
 
 ### Reader, problem and useful task
 
-Reader: an undergraduate IT student who has not settled on a career direction. Problem: the student recognizes their interests but does not know which job titles to research or whether online career claims are credible. Task: enter a short description of interests, inspect up to three relevant IT pathways and the reason for each, then open an original source and choose one pathway to research further. This is an exploration tool, not a hiring prediction or aptitude test.
+An undergraduate IT student has interests but may struggle to map them to job titles or judge the credibility of career information. The student enters a short interest description, compares up to three pathways and their match explanations, and opens an original source before choosing one pathway to research further. The initial scope is six reviewed career pages, one search screen, one matching endpoint, and one GitHub publishing workflow.
 
-Scope: six reviewed career pages, one search screen, one match endpoint and one GitHub-based publication workflow. No job applications, accounts, resumes, salary prediction or open-ended AI advice.
-
-### Search and publication decision
+### Search decision
 
 | Approach | Fit | Limitation |
-|---|---|---|
-| Sparse vector search (TF-IDF with similarity) | A small corpus of six pages can be indexed using weighted terms; overlapping terms can support a transparent match explanation. No external embedding API is necessary. | Misses synonyms and context; scores are not probabilities or suitability ratings. |
-| Dense semantic vector search | Embeddings can match differently worded interests to relevant descriptions. | Model setup, evaluation and less transparent explanations add work; semantic similarity does not ensure factual accuracy. |
-| Graph search | Explicit skill-to-career and career-to-source edges support prerequisite and relationship navigation. | Curating relationships is additional work; free-text interests still need mapping to nodes. |
+| --- | --- | --- |
+| TF-IDF with cosine similarity | Weighted terms and plain-language career tags make a small index and help explain matching evidence. | Matches can miss synonyms and context. |
+| Dense semantic search | Embeddings can match interests and career descriptions with different wording. | Adds model setup and evaluation and makes individual matches harder to explain. |
+| Graph search | Explicit career, skill, and source relationships support structured browsing. | Requires curated relationships and a way to map free-text interests to nodes. |
 
-Choose TF-IDF sparse vector search for the initial six-page corpus. It is the approach reported as built by Mohamad; the exact weighting, score and threshold must be confirmed with him. Graph search is not needed for the first task; source relationships can be stored with each chunk. Compare against synonym queries before considering dense embeddings. See [method references](career-pathway/sources.md#search-method-references). No generative answer is necessary: reviewed content and citations are returned directly. Low or zero relevance should produce an honest no-match response, not fabricated advice.
+The first release uses TF-IDF because the six-page corpus is small and reviewers can inspect the matching terms and sections. Low-scoring searches return an empty result. The peer walkthrough will test whether alternate student phrasing warrants changing the tags or revisiting the search approach. [Method references](career-pathway/sources.md#search-method-references)
 
-### Team ownership and review
+### User stories and acceptance checks
 
-| Owner | Assigned work | Independent reviewer |
-|---|---|---|
-| Mohamad | Source manifest, citation-validating import, TF-IDF, match API, hosting; SOC analyst and IT support pages | Fangze (content/import), Edgar (API integration) |
-| Edgar | Student-facing search, results, reasons, source links, keyboard and phone checks; network/systems administrator and software developer pages | Mohamad (API), Fangze (content/accessibility) |
-| Fangze | Draft/review/publish workflow via PRs, review checklist, review evidence; proposed data analyst and cloud engineer pages; possible O*NET addition | Edgar (workflow/content), Mohamad (source/import compatibility) |
+| User story | Acceptance check | Owner | Reviewer |
+| --- | --- | --- | --- |
+| As a student, I want to enter interests and see career options. | A synthetic networking query shows up to three ranked pathways. Blank and no-match states give clear feedback. | Edgar | Mohamad |
+| As a student, I want to understand why a result fits and verify its source. | Each result gives a reason and a clickable original source. A reviewer can verify the supporting section. Keyboard navigation and the 360px layout pass. | Edgar | Fangze |
+| As an importer, I want matching to use reviewed, cited content. | A valid page imports with source and chunk IDs. The importer rejects a page with a missing citation, and searches exclude unpublished pages. | Mohamad | Fangze |
+| As a reviewer, I want to correct a pathway before publication. | A teammate reviews a page they did not write, records a concern, and verifies the author’s revision in the pull request before publication. | Fangze | Edgar |
 
-The two proposed career titles for Fangze require confirmation of appropriate occupation mappings before numerical claims are added. Edgar selected software developer rather than web developer for the second page; confirm with the team. Reviewers must not approve their own pages.
+### Source trace and shared task
 
-### Four user stories
+1. **Source and draft.** The BLS handbook lists a May 2025 U.S. median annual wage of $99,130 for network and computer systems administrators. The team’s draft carries the value, date, and original link. The source was checked December 6, 2026. Independent citation review is pending. [BLS handbook](https://www.bls.gov/ooh/computer-and-information-technology/network-and-computer-systems-administrators.htm) · [Pathway draft](career-pathway/pathways/network-systems-administrator.md)
+2. **Review and import.** A teammate verifies the occupation, claim, and reference period in a pull request. After publication, the importer uses the registered source ID to validate and store the cited section. The demonstration will record the reviewed revision, source ID, and chunk ID.
+3. **Search and verify.** A student searches for `network troubleshooting and servers`. The reviewer traces the returned match and source link back to the approved draft and handbook. This end-to-end trace is planned.
 
-| Story | Acceptance check (planned unless recorded otherwise) | Owner | Reviewer |
-|---|---|---|---|
-| As a student, I want to enter my interests and see relevant career options. | Submit a synthetic networking query; API returns ranked reviewed pages, frontend shows up to three; blank and no-match states are clear. | Edgar | Mohamad |
-| As a student, I want to understand why a result fits and verify its source. | Each result has a reason derived from matching evidence and at least one clickable source; a reviewer can locate the supporting BLS section. Keyboard and 360px checks pass. | Edgar | Fangze |
-| As an importer, I want only reviewed, cited pages in the searchable corpus. | Approved valid page imports with source and chunk identifiers; missing-citation page is rejected and unpublished drafts are excluded. | Mohamad | Fangze |
-| As a reviewer, I want to correct career content before publication. | A teammate reviews a page they did not write, records one actual issue or questioned assumption, author updates it, and reviewer verifies the revision in a PR; only then is it imported. | Fangze | Edgar |
-
-### Trace one source from input to reviewable output
-
-1. Input: [BLS Network and Computer Systems Administrators](https://www.bls.gov/ooh/computer-and-information-technology/network-and-computer-systems-administrators.htm), Pay section: US median annual wage $99,130, May 2025. Source checked December 6, 2026.
-2. Draft: [network/systems administrator page](career-pathway/pathways/network-systems-administrator.md) contains the dated figure and source link. Fangze checks the number, occupation and reference period against BLS.
-3. Planned import: Mohamad maps the reviewed page to the existing manifest, rejects missing citations, then stores a chunk with its source ID, page revision, text and section. Actual schema and chunk ID pending.
-4. Planned search: query `network troubleshooting and servers` ranks relevant chunks with TF-IDF. The result should carry a title, source-backed reason and source URL. A pay figure may be shown only if it is returned from approved content and retains its date; it is not needed for the basic match.
-5. Reviewable output: Edgar's frontend renders the API result and source link; the reviewer compares it with the approved draft and original BLS Pay section. The end-to-end trace has not yet been executed. Capture actual chunk ID, response and PR link at Build.
-
-### Shared task
-
-Each teammate drafts two pages. An independent teammate reviews citations, dates, claims and scope in a GitHub PR. The author revises, reviewer verifies, then approved pages are merged and imported by Mohamad. Edgar connects the search screen to the same reviewed corpus; Fangze records the review decision and retest. The final demonstration must show a real source through this shared publishing and search process, not separate chatbot outputs.
+The shared task is to take a teammate’s page through citation review, revision, publication, and import, then demonstrate the approved content through the student-facing search. Each member contributes two pages and reviews a teammate’s work.
 
 ### Checks, privacy and peer feedback
 
-See [checks and evidence](career-pathway/checks.md) for observed source checks, planned keyboard/phone/privacy and a measurable task-success target. See [peer review](career-pathway/peer-review.md) for a draft question about synonym matching. A real peer issue URL, decision and retest must be recorded after the peer actually responds. Do not claim this requirement is completed yet.
+Recorded checks include BLS source verification and an isolated browser test using simulated API responses. Planned checks include the live API, keyboard source navigation, physical-phone usability, and server log handling. Test with synthetic interests and keep private data out of screenshots and review records. [Checks and evidence](career-pathway/checks.md)
 
-### Change log and contribution
+Measure whether students can enter a synthetic interest, choose a relevant result from the first three, explain its match, and open the supporting source without help. The target is at least four successful attempts out of five, recorded in an anonymous spreadsheet.
 
-- December 2, 2026: original two-person Linux networking lab plan; retained in [previous Plan](plan-linux-networking.md) and Git history.
-- December 6, 2026: revised to three-person career exploration; defined roles, four stories, TF-IDF choice, cited two career drafts and prepared the frontend prototype. Checked original BLS facts and permission guidance. Next: verify API and import formats with Mohamad, obtain peer feedback and review/approve pages, integrate and test the hosted system.
-- Edgar's planned contribution: student-facing frontend and two pathway pages. Draft implementation prepared with AI assistance; Edgar must inspect, run and verify before describing it as personally checked or built in Canvas.
+The vocabulary assumption still needs a peer walkthrough. Record the peer’s observation, GitHub issue, team decision, and resulting change or retest in the [peer review record](career-pathway/peer-review.md).
 
-AI assistance: ChatGPT helped draft the revised Plan, career content and prototype, checked source facts against BLS and ran isolated frontend checks as documented. Team approval, actual publication, real user evaluation and hosted integration are pending. Earlier submissions remain part of the record.
+### Changes and AI assistance
+
+- **December 2, 2026.** The original Linux networking plan defined a lab troubleshooting task. [Archived plan](plan-linux-networking.md)
+- **December 6, 2026.** The revised Plan defined the career exploration task, compared search approaches, assigned ownership and review, and prepared cited drafts and a frontend prototype.
+- **Next.** Confirm occupation mappings during independent review, record the peer walkthrough, connect the frontend to the match API, and verify the hosted source trace. Hosting is optional at Plan and required at Build.
+
+ChatGPT assisted with drafting the Plan, pathway content, frontend prototype, and isolated checks. Teammates are responsible for independent source review, publication decisions, and verifying the deployed system with student tasks.
