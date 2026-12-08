@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -15,14 +16,14 @@ def make_root(tmp_path, publish=True, edit=None):
     shutil.copytree(ROOT / "pathways", r / "pathways")
     for p in (r / "pathways").glob("*.md"):
         s = p.read_text()
-        if publish:
-            s = s.replace("status: draft", "status: published").replace(
-                "reviewer:\n", "reviewer: Test Reviewer\n")
+        status = "published" if publish else "draft"
+        reviewer = "reviewer: Test Reviewer" if publish else "reviewer:"
+        s = re.sub(r"^status:.*$", f"status: {status}", s, count=1, flags=re.M)
+        s = re.sub(r"^reviewer:.*$", reviewer, s, count=1, flags=re.M)
         if edit:
             s = edit(p.name, s)
         p.write_text(s)
     return r
-
 
 @pytest.fixture()
 def db(tmp_path):
