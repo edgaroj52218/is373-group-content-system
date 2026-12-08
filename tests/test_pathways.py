@@ -17,14 +17,13 @@ def make_root(tmp_path, publish=True, edit=None):
     for p in (r / "pathways").glob("*.md"):
         s = p.read_text()
         status = "published" if publish else "draft"
-        reviewer = "Test Reviewer" if publish else ""
-        s = re.sub(r"^status:.*$", f"status: {status}", s, flags=re.M)
-        s = re.sub(r"^reviewer:.*$", f"reviewer: {reviewer}", s, flags=re.M)
+        reviewer = "reviewer: Test Reviewer" if publish else "reviewer:"
+        s = re.sub(r"^status:.*$", f"status: {status}", s, count=1, flags=re.M)
+        s = re.sub(r"^reviewer:.*$", reviewer, s, count=1, flags=re.M)
         if edit:
             s = edit(p.name, s)
         p.write_text(s)
     return r
-
 
 @pytest.fixture()
 def db(tmp_path):
