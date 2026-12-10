@@ -1,7 +1,7 @@
 ---
 id: PW-SOFTWARE
 title: Software Developer
-status: approved
+status: published
 author: Edgar Ojeda
 reviewer: Fangze Wang
 tags: programming, software, coding, debugging, applications, designing features, testing, development
