@@ -29,15 +29,20 @@ def test_student_page_is_served_at_root(client):
     assert client.get("/app.js").status_code == 200
 
 
-def test_match_returns_the_fields_the_student_page_needs(client):
-    m = client.get("/api/match", params={"q": "fixing computers and helping people"}).json()["matches"]
+@pytest.mark.parametrize("interests", [
+    "fixing computers and helping people",
+    "helping people troubleshoot computers",
+])
+def test_match_returns_the_fields_the_student_page_needs(client, interests):
+    m = client.get("/api/match", params={"q": interests}).json()["matches"]
     assert m and m[0]["title"].startswith("IT support")
     assert m[0]["reason"] and "[BLS" not in m[0]["reason"]
     assert all(s["url"].startswith("https://www.bls.gov/") for s in m[0]["sources"])
 
 
-def test_no_match_returns_empty_list(client):
-    assert client.get("/api/match", params={"q": "baking bread"}).json()["matches"] == []
+@pytest.mark.parametrize("interests", ["baking bread", "walking"])
+def test_no_match_returns_empty_list(client, interests):
+    assert client.get("/api/match", params={"q": interests}).json()["matches"] == []
 
 
 def test_api_routes_still_win_over_the_page(client):
