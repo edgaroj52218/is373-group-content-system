@@ -19,14 +19,14 @@ def test_six_careers_import_with_valid_registered_sources(tmp_path):
     record = import_all(root, db)
     assert record["pathways"] == 6
     assert record["sources"] == 8
-    assert record["published"] == 4
+    assert record["published"] == 6
     with connect(db) as conn:
         actual = {r["id"]: r["status"] for r in conn.execute("SELECT id,status FROM pathways")}
         assert len(actual) == 6
         assert actual["PW-NETWORK"] == "published"
         assert actual["PW-SOFTWARE"] == "published"
         assert actual["PW-SOC"] == "published"
-        assert sum(status == "draft" for status in actual.values()) == 2
+        assert all(status == "published" for status in actual.values())
         assert conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0] == record["chunks"]
         for row in conn.execute("SELECT cites FROM chunks WHERE kind='sourced'"):
             ids = json.loads(row["cites"])
@@ -48,4 +48,6 @@ def test_reviewed_career_specific_and_broad_queries_can_return_multiple(tmp_path
     results = match(db, "troubleshooting computers networks servers", k=6)
     assert len({r["pathway_id"] for r in results}) >= 2
     assert any(r["pathway_id"] == "PW-SOC" for r in match(db, "cybersecurity threats firewalls"))
+    assert any(r["pathway_id"] == "PW-DATA" for r in match(db, "data statistics spreadsheets"))
+    assert any(r["pathway_id"] == "PW-CLOUD" for r in match(db, "cloud infrastructure"))
     assert all(r["sources"] and all(s["url"].startswith("https://www.bls.gov/") for s in r["sources"]) for r in results)
