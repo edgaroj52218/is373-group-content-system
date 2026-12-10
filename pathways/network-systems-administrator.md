@@ -1,7 +1,7 @@
 ---
 id: PW-NETWORK
 title: Network and Computer Systems Administrator
-status: approved
+status: published
 author: Edgar Ojeda
 reviewer: Fangze Wang
 tags: networking, networks, routers, servers, Linux, troubleshooting, infrastructure, systems, connectivity, DNS, access controls
