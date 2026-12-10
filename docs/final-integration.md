@@ -4,13 +4,12 @@ The integration branch begins at Edgar Ojeda's PR #7 head commit `6bc8c4b` and t
 
 The existing importer reads `pathways/*.md`. Two original Edgar drafts remain under `career-pathway/pathways/`; adapted versions now live under `pathways/` with source IDs, importer-compatible metadata and section citations. The original drafts are unchanged. New BLS manifest entries record the source URLs and original December 6 check dates. Adaptation is not approval.
 
-The imported library contains six pathways. A pathway appears in student search only if its status is `published`, with independent reviewer evidence recorded in GitHub. The four existing draft pages and the two newly adapted drafts must not be published merely to increase result counts. The number of public recommendations remains limited by genuinely reviewed/published material.
+The imported library contains six pathways. A pathway appears in student search only if its status is `published`, with independent reviewer evidence recorded in GitHub. Four pathways are now authorized for publication on this branch. Fangze Wang confirmed independent approval of Edgar's Software Developer and Network Administrator pages and Mohamad's SOC Analyst page on December 10, 2026. IT Support retains its existing publication metadata. Data Analyst and Cloud Engineer remain drafts pending independent teammate approval. Live publication is not yet verified.
 
 ## Independent-review queue
 
-- SOC Analyst (Mohamad): independent teammate must review and approve.
 - Data Analyst and Cloud Engineer (Fangze): Edgar or Mohamad must independently review.
-- Software Developer and Network Administrator (Edgar): Fangze or Mohamad must independently review the adapted pages and verify original BLS figures, source links and claims.
+- Record the reviewer confirmations in the integration PR before merge.
 
 After actual review, the reviewer should record their approval in a PR, fill in the exact reviewer name, change status to `approved` or `published` as appropriate, and merge the content. Never fill reviewer metadata in anticipation of approval.
 
