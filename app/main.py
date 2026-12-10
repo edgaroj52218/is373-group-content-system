@@ -1,16 +1,19 @@
-"""Career Pathway Explorer API (import + matching). The student-facing UI is built separately."""
+"""Career Pathway Explorer: import + matching API, and it serves Edgar's student page at /."""
 
 import json
 import os
+import re
 from html import escape
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.pathways import connect, match
 
 ROOT = Path(__file__).resolve().parent.parent
+FRONTEND = Path(os.environ.get("FRONTEND_DIR", ROOT / "career-pathway" / "frontend"))
 DB = Path(os.environ.get("APP_DB", ROOT / "data" / "pathways.sqlite3"))
 app = FastAPI(title="Career Pathway Explorer")
 
@@ -20,8 +23,19 @@ def api_match(q: str):
     q = q.strip()[:300]
     results = match(DB, q)
     return {"interests": q, "results": results,
+            "matches": [for_student(r) for r in results],
             "message": None if results else
             "No published pathway matches these interests closely enough yet."}
+
+
+def for_student(r: dict) -> dict:
+    """The shape Edgar's page reads: title, a one-line reason, and source links."""
+    text = re.sub(r"\s*\[[A-Z0-9-]+\]", "", r["matched_text"]).strip()
+    text = re.sub(r"^Author's (judgment|experience), not a sourced fact:\s*", "", text)
+    first = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+    return {"title": r["title"],
+            "reason": f'Your interests overlap the "{r["matched_heading"]}" section: {first}',
+            "sources": [{"title": s["title"], "url": s["url"]} for s in r["sources"]]}
 
 
 @app.get("/api/pathways")
@@ -83,3 +97,8 @@ def try_page(q: str = ""):
 @app.get("/health")
 def health():
     return {"ok": True}
+
+
+# Edgar's student page. Mounted last, so every API route above takes priority.
+if FRONTEND.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
