@@ -1,9 +1,9 @@
 ---
 id: PW-SOC
 title: Security operations / Information security analyst
-status: draft
+status: published
 author: Mohamad Hammoudeh
-reviewer:
+reviewer: Fangze Wang
 tags: security, cybersecurity, monitoring, investigation, networks, firewalls, threats, attacks, puzzles, detail
 sources: BLS-OOH-ISA
 ---

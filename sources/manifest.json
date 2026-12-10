@@ -50,6 +50,36 @@
       "license": "Public domain (U.S. government work)",
       "checked": "2026-12-06",
       "checked_by": "Fangze Wang"
+    },
+    {
+      "id": "BLS-OOH-SOFTWARE",
+      "title": "Occupational Outlook Handbook: Software Developers, Quality Assurance Analysts, and Testers",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+      "data_year": "May 2025 pay; 2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-06",
+      "checked_by": "Edgar Ojeda (original pathway draft)"
+    },
+    {
+      "id": "BLS-EMP-PROJECTIONS",
+      "title": "BLS Occupational Projections and Worker Characteristics",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm",
+      "data_year": "2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-06",
+      "checked_by": "Edgar Ojeda (original pathway draft)"
+    },
+    {
+      "id": "BLS-OOH-NETADMIN",
+      "title": "Occupational Outlook Handbook: Network and Computer Systems Administrators",
+      "publisher": "U.S. Bureau of Labor Statistics",
+      "url": "https://www.bls.gov/ooh/computer-and-information-technology/network-and-computer-systems-administrators.htm",
+      "data_year": "May 2025 pay; 2025-35 projections",
+      "license": "Public domain (U.S. government work)",
+      "checked": "2026-12-06",
+      "checked_by": "Edgar Ojeda (original pathway draft)"
     }
   ]
 }
