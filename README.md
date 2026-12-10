@@ -4,7 +4,7 @@ Career Pathway Explorer helps undergraduate IT students turn their interests int
 
 **NJIT IS373 · Group Content System**
 
-[Review 1 Plan](#plan) · [Run locally](#run-locally) · [Frontend prototype](career-pathway/frontend/README.md) · [Review and publishing](#review-and-publishing)
+[Live demo](https://pathways.mohammedhammoudeh.duckdns.org/) · [Hosted verification](#hosted-verification) · [Review 1 Plan](#plan) · [Run locally](#run-locally) · [Frontend prototype](career-pathway/frontend/README.md) · [Review and publishing](#review-and-publishing)
 
 ## Team contributions
 
@@ -19,13 +19,13 @@ Career Pathway Explorer helps undergraduate IT students turn their interests int
 1. **Register the source.** The manifest records the publisher, original URL, reuse terms, and date checked. Current career sources come from the U.S. Bureau of Labor Statistics (BLS). [Backend source manifest](https://github.com/edgaroj52218/is373-group-content-system/blob/main/sources/manifest.json) · [Career source register](career-pathway/sources.md)
 2. **Write and review a pathway.** Factual sections cite registered source IDs. Authors label personal experience and judgments. A teammate checks the occupation, wording, figures, dates, reuse terms, and links in a pull request.
 3. **Import and match.** The importer validates citations and publication metadata, then stores section-level TF-IDF vectors in SQLite. The API ranks published pathways by their best-matching section and returns up to three results. The current threshold is 0.06 cosine similarity.
-4. **Explain and link.** The API returns a matched section, cited facts, and original source links. The student-facing prototype is designed to show those links with a short explanation. Adapting the prototype to the backend response and verifying the full flow are pending.
+4. **Explain and link.** The API returns a matched section, cited facts, and original source links. The integrated student-facing interface displays a short matching explanation and original source links. Frontend integration was merged in [PR #4](https://github.com/edgaroj52218/is373-group-content-system/pull/4).
 
 ## Review and publishing
 
 Pathway pages use `status` and `reviewer` fields. Drafts can be reviewed in GitHub, and the matcher returns only `published` pages. Publication requires a reviewer other than the author. The author and reviewer use the pull request to record evidence, revisions, and the decision before the merged content is imported for the hosted site.
 
-- **Publishing example.** The IT Support pathway was reviewed and marked published in Git. Hosted import of that revision still needs verification. [IT Support PR](https://github.com/edgaroj52218/is373-group-content-system/pull/1)
+- **Publishing example.** The IT Support pathway was reviewed and marked published in Git. A hosted student search on December 9 returned IT Support; the exact deployed revision and import record still need verification. [IT Support PR](https://github.com/edgaroj52218/is373-group-content-system/pull/1)
 - **Editorial workflow.** Use the pull-request template to record citation checks, independent review, and publication evidence. The Data Analyst and Cloud Engineer drafts document how their titles relate to broader BLS occupations. [Content review workflow](docs/content-review.md) · [Editorial workflow PR](https://github.com/edgaroj52218/is373-group-content-system/pull/2)
 
 ## Run locally
@@ -41,13 +41,25 @@ python -m app.importer
 python -m uvicorn app.main:app --reload
 ```
 
-Open the [local backend test page](http://127.0.0.1:8000/try). The `GET /api/match?q=...` endpoint returns `interests`, `results`, and `message`. A result includes the matched section, cited facts, and source links. Use synthetic interests for testing.
+Open the [local student interface](http://127.0.0.1:8000/) or the [local backend test page](http://127.0.0.1:8000/try). The `GET /api/match?q=...` endpoint returns `interests`, `results`, `matches`, and `message`. A result includes the matched section, cited facts, and source links. Use synthetic interests for testing.
 
-The configured deployment uses Traefik on the course droplet. Run the hosted smoke check from Bash with `bash scripts/hosted-check.sh https://pathways.mohammedhammoudeh.duckdns.org`. Verifying the deployed revision and the integrated frontend remains part of Build. [Hosted backend test page](https://pathways.mohammedhammoudeh.duckdns.org/try) · [Smoke-check script](https://github.com/edgaroj52218/is373-group-content-system/blob/main/scripts/hosted-check.sh)
+The configured deployment uses Traefik on the course droplet. Run the hosted smoke check from Bash with `bash scripts/hosted-check.sh https://pathways.mohammedhammoudeh.duckdns.org`. A hosted frontend smoke test has succeeded; exact deployed revision and broader verification remain outstanding. [Hosted backend test page](https://pathways.mohammedhammoudeh.duckdns.org/try) · [Smoke-check script](https://github.com/edgaroj52218/is373-group-content-system/blob/main/scripts/hosted-check.sh)
 
 ### Frontend prototype
 
-The standalone [frontend prototype](career-pathway/frontend/README.md) includes launch instructions and an isolated Playwright test. The fixture uses a proposed `matches` and `reason` structure. The current backend uses `results` and matched-section fields. Connecting them and testing source navigation against live results are part of Build.
+The standalone [frontend prototype](career-pathway/frontend/README.md) includes launch instructions and an isolated Playwright test. The fixture uses a proposed `matches` and `reason` structure. The integrated backend now also provides `matches` for the student interface. The standalone prototype instructions and isolated tests remain useful; live source navigation still needs verification.
+
+## Hosted verification
+
+**December 9, 2026 — Fangze Wang**
+
+| Check | Observed result |
+| --- | --- |
+| Open the public student interface | Loaded the interest form. |
+| Search `fixing computers and helping people` | Returned one IT Support / Computer user support specialist pathway with a skills-and-qualities explanation and a BLS Computer Support Specialists link. |
+| Search `walking` | Returned an incidental IT Support match; reported in [issue #5](https://github.com/edgaroj52218/is373-group-content-system/issues/5). |
+
+These observations establish that the hosted search works for one relevant query and identify a relevance limitation. They do not establish that the linked source was opened, all pathways are published, or the full acceptance suite passed. The six-reviewed-page scope remains a team target. Further checks include source trace, unrelated queries, keyboard and phone usability, deployed revision, and a retest of issue #5 after any fix.
 
 ## Plan
 
@@ -106,6 +118,7 @@ The vocabulary assumption still needs a peer walkthrough. Record the peer’s ob
 
 - **December 2, 2026.** The original Linux networking plan defined a lab troubleshooting task. [Archived plan](plan-linux-networking.md)
 - **December 6, 2026.** The revised Plan defined the career exploration task, compared search approaches, assigned ownership and review, and prepared cited drafts and a frontend prototype.
-- **Next.** Confirm occupation mappings during independent review, record the peer walkthrough, connect the frontend to the match API, and verify the hosted source trace. Hosting is optional at Plan and required at Build.
+- **Next (as recorded in Plan).** Confirm occupation mappings during independent review, record the peer walkthrough, connect the frontend to the match API, and verify the hosted source trace. Hosting is optional at Plan and required at Build.
+- **December 9, 2026.** Frontend integration merged in PR #4; hosted search smoke test succeeded and matching feedback was recorded in issue #5. See [Hosted verification](#hosted-verification).
 
 ChatGPT assisted with drafting the Plan, pathway content, frontend prototype, and isolated checks. Teammates are responsible for independent source review, publication decisions, and verifying the deployed system with student tasks.
