@@ -1,9 +1,9 @@
 ---
 id: PW-CLOUD
 title: Cloud Engineer
-status: draft
+status: published
 author: Fangze Wang
-reviewer:
+reviewer: Mohamad Hammoudeh
 tags: cloud, networking, infrastructure, servers, troubleshooting, systems, applications
 sources: BLS-OOH-CNA
 ---

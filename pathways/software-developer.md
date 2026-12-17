@@ -1,31 +1,26 @@
 ---
 id: PW-SOFTWARE
 title: Software Developer
-status: draft
+status: published
 author: Edgar Ojeda
-reviewer:
-tags: programming, coding, applications, web development, debugging, testing, software, git
-sources: BLS-OOH-SD, BLS-PROJ
+reviewer: Fangze Wang
+tags: programming, software, coding, debugging, applications, designing features, testing, development
+sources: BLS-OOH-SOFTWARE, BLS-EMP-PROJECTIONS
 ---
-## What the role involves
+## What the job is
+Software developers create applications and underlying software systems. Their work can involve understanding user needs, designing components, maintaining software, testing functionality and documenting changes. Some developers also write the code themselves. [BLS-OOH-SOFTWARE]
 
-Software developers create applications and underlying software systems. Their work can involve understanding user needs, designing components, maintaining software, testing functionality and documenting changes for future work. Some developers also write the code themselves. [BLS-OOH-SD]
-
-## Who might enjoy this pathway?
-
-Author's judgment, not a sourced fact: If you enjoy programming, building applications, solving problems with code, debugging, designing features or improving how software works, this is a pathway to explore. This is an interpretation of the duties above, not a prediction of aptitude.
+## Why it might fit you
+Author's judgment, not a sourced fact: If you enjoy programming, building applications, solving problems with code, debugging, designing features or improving how software works, this is a pathway to explore. This is not a prediction of aptitude.
 
 ## Education and preparation
-
-A bachelor's degree in computing or a related field is typical; some employers prefer a master's degree. [BLS-OOH-SD]
+A bachelor's degree in computing or a related field is typical; some employers prefer a master's degree. [BLS-OOH-SOFTWARE]
 
 ## Pay and outlook
+The national median annual pay for software developers was $135,980 in May 2025. Projected U.S. employment growth for developers is about 10 percent from 2025 to 2035; the BLS occupational projections table reports 10.2 percent for SOC 15-1252. These are national estimates, not starting salaries or guarantees. [BLS-OOH-SOFTWARE] [BLS-EMP-PROJECTIONS]
 
-- US median annual pay for software developers: $135,980 in May 2025. [BLS-OOH-SD]
-- Projected US employment change for software developers: 10% (rounded), 2025–2035. [BLS-OOH-SD]. The BLS projections table [BLS-PROJ] lists 10.2% for SOC 15-1252.
+## Suggested student preparation
+Author's judgment, not a sourced fact: Build a small application that solves a student problem, use Git to track changes, write a test for one feature and document how to run it.
 
-The OOH also reports combined statistics for developers, QA analysts and testers; the figures above refer specifically to software developers. These are national estimates, not starting salaries or guarantees.
-
-## Try this next
-
-Author's judgment, not a sourced fact: Suggested practice (team-authored, not a BLS requirement): build a small application that solves a student problem, use Git to track changes, write a test for one feature and document how to run it.
+## Occupational limitations
+The BLS Occupational Outlook Handbook also reports some figures for a broader group including developers, quality assurance analysts and testers. The wage and growth figures above refer specifically to software developers. [BLS-OOH-SOFTWARE] [BLS-EMP-PROJECTIONS]

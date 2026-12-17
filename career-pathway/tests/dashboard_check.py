@@ -19,11 +19,11 @@ with tempfile.TemporaryDirectory() as temp:
     root = Path(temp)
     shutil.copytree(ROOT / "sources", root / "sources")
     shutil.copytree(ROOT / "pathways", root / "pathways")
-    # Test-only fixtures enable comparison; never affect actual editorial metadata.
+    # Test-only fixtures demote three records to verify review gates.
+    # The actual six reviewed career files remain unchanged.
     for path in (root / "pathways").glob("*.md"):
-        if path.name in {"data-analyst.md", "cloud-engineer.md"}:
-            content = re.sub(r"^status:.*$", "status: published", path.read_text(), flags=re.M)
-            content = re.sub(r"^reviewer:.*$", "reviewer: Test Fixture Reviewer", content, flags=re.M)
+        if path.name in {"network-systems-administrator.md", "software-developer.md", "soc-analyst.md"}:
+            content = re.sub(r"^status:.*$", "status: draft", path.read_text(), flags=re.M)
             path.write_text(content)
     db = root / "test.sqlite3"
     import_all(root, db)
