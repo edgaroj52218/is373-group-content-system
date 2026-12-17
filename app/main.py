@@ -33,8 +33,11 @@ def for_student(r: dict) -> dict:
     text = re.sub(r"\s*\[[A-Z0-9-]+\]", "", r["matched_text"]).strip()
     text = re.sub(r"^Author's (judgment|experience), not a sourced fact:\s*", "", text)
     first = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
-    return {"title": r["title"],
-            "reason": f'Your interests overlap the "{r["matched_heading"]}" section: {first}',
+    terms = ", ".join(r.get("matched_terms", [])[:5])
+    prefix = f"Matched interest terms: {terms}. " if terms else ""
+    label = "Team perspective: " if r.get("matched_kind") == "judgment" else ""
+    return {"id": r["pathway_id"], "title": r["title"],
+            "reason": f'{prefix}{label}{first}', 
             "sources": [{"title": s["title"], "url": s["url"]} for s in r["sources"]]}
 
 
@@ -43,6 +46,45 @@ def api_pathways():
     with connect(DB) as c:
         return [dict(r) | {"raw": None} for r in c.execute(
             "SELECT id,title,status,author,reviewer,tags FROM pathways ORDER BY id")]
+
+
+@app.get("/api/catalog")
+def api_catalog():
+    """Career directory: drafts expose planned titles only, never their content."""
+    with connect(DB) as c:
+        records = []
+        for row in c.execute("SELECT id,title,status,author,reviewer,tags FROM pathways ORDER BY id"):
+            record = {"id": row["id"], "title": row["title"], "status": row["status"]}
+            if row["status"] == "published":
+                record.update(tags=row["tags"], author=row["author"], reviewer=row["reviewer"])
+                sections = c.execute(
+                    "SELECT heading,text FROM chunks WHERE pathway_id=? AND kind='sourced'",
+                    (row["id"],)).fetchall()
+                intro = next((r["text"] for r in sections if r["heading"].lower() in
+                              ("career overview", "what the job is", "what the role involves")), "")
+                record["summary"] = re.sub(r"\s*\[[A-Z0-9-]+\]", "", intro).strip()
+            records.append(record)
+        return records
+
+
+@app.get("/api/pathways/{pathway_id}")
+def api_pathway_detail(pathway_id: str):
+    """Read a published career and its actual reviewed sections and citations."""
+    with connect(DB) as c:
+        row = c.execute(
+            "SELECT id,title,status,author,reviewer,tags FROM pathways WHERE id=? AND status='published'",
+            (pathway_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, detail="Published pathway not found")
+        sections = []
+        for chunk in c.execute("SELECT id,heading,text,cites,kind FROM chunks WHERE pathway_id=? ORDER BY rowid",
+                               (pathway_id,)):
+            cites = json.loads(chunk["cites"])
+            sources = [dict(r) for sid in cites
+                       for r in c.execute("SELECT * FROM sources WHERE id=?", (sid,))]
+            sections.append({"id": chunk["id"], "heading": chunk["heading"],
+                             "text": chunk["text"], "kind": chunk["kind"], "sources": sources})
+        return dict(row) | {"sections": sections}
 
 
 @app.get("/api/sources")
