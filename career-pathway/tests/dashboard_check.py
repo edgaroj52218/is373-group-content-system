@@ -11,6 +11,19 @@ import time
 import httpx
 from playwright.sync_api import sync_playwright, expect
 
+def assert_roadmap_icons_centered(page):
+    marks = page.locator("#prepare-view .mini-mark")
+    expect(marks).to_have_count(4)  # Three stats and the suggested project.
+    for mark in marks.all():
+        assert mark.evaluate("""mark => {
+          const tile = mark.getBoundingClientRect();
+          const svg = mark.querySelector("svg").getBoundingClientRect();
+          return tile.width > 0 && tile.height > 0 &&
+            Math.abs(tile.x + tile.width/2 - svg.x - svg.width/2) < 1 &&
+            Math.abs(tile.y + tile.height/2 - svg.y - svg.height/2) < 1;
+        }"""), "Roadmap icon should be centered inside its colored tile"
+
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from app.pathways import import_all
@@ -63,6 +76,7 @@ with tempfile.TemporaryDirectory() as temp:
             page.locator(".roadmap-step input").first.check()
             expect(page.locator(".custom-roadmap")).to_contain_text("Create a miniature help-desk knowledge base")
             expect(page.locator(".roadmap-step")).to_have_count(8)
+            assert_roadmap_icons_centered(page)
             page.locator('.roadmap-step input[data-step="project-1"]').check()
             page.locator('.skill-option input[value="networking"]').check()
             expect(page.locator(".learning-summary")).to_contain_text("1 of 6 topics")
@@ -125,6 +139,7 @@ with tempfile.TemporaryDirectory() as temp:
             page.locator('a[data-page="prepare"]').click()
             expect(page.locator(".inventory-panel")).to_be_visible()
             expect(page.locator(".custom-roadmap")).to_be_visible()
+            assert_roadmap_icons_centered(page)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.locator("#menu").click()
             page.locator('a[data-page="explore"]').click()
