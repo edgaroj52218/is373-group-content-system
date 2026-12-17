@@ -32,7 +32,7 @@ function icon(name) {
   return span;
 }
 function initializeIcons(root=document) {
-  root.querySelectorAll("[data-icon]:empty").forEach(s=>s.replaceWith(icon(s.dataset.icon)));
+  root.querySelectorAll("[data-icon]:empty").forEach(s=>s.append(icon(s.dataset.icon).firstChild));
 }
 function el(tag,cls="",content="") {
   const node=document.createElement(tag);
@@ -263,10 +263,36 @@ function careerIcon(c){const m=meta(c),node=el("span","career-icon");node.style.
 function updateCounts() {
   $("#saved-count").textContent=state.saved.filter(isPublished).length||"";
   $("#compare-count").textContent=state.compare.filter(isPublished).length||"";
+  renderComparisonTray();
 }
-function actionButton(item,kind) {
+function renderComparisonTray(){
+  const tray=$("#compare-tray"),selected=state.compare.filter(isPublished).map(itemFor);
+  tray.hidden=!selected.length||!["discover","explore","saved"].includes(state.page);
+  tray.replaceChildren();if(tray.hidden)return;
+  const content=el("div","compare-tray-copy");
+  content.append(el("strong","",selected.length+" of 3 careers selected"+(selected.length===1?" · Choose one more":"")),el("p","",selected.map(c=>meta(c).name).join(" · ")));
+  tray.append(icon("columns"),content,link("View comparison","#compare","primary","arrow"));
+}
+function planLabel(id){
+  return completedSteps(id).size||doneDeliverables(id).size||safePortfolioURL(state.portfolio[id])?"Continue learning plan":state.saved.includes(id)?"Open learning plan":"Start learning plan";
+}
+function planButton(id,cls="primary"){
+  const b=btn(planLabel(id),cls,()=>startPlan(id),"route");b.dataset.planAction=id;return b;
+}
+function compareProfile(c){
+  const selected=state.compare.filter(isPublished),already=selected.includes(c.id),full=selected.length>=3;
+  return btn(already?"View comparison":full?"View comparison (full)":"Compare career","secondary",()=>{
+    if(!state.compare.includes(c.id)){
+      if(state.compare.filter(isPublished).length>=3){notify("Comparison is full. Remove a career before adding "+meta(c).name+".");location.hash="#compare";return;}
+      toggle(c.id,"compare");
+    }
+    location.hash="#compare";
+  },"columns");
+}
+function actionButton(item,kind,labeled=false) {
   const active=state[kind].includes(item.id),label=kind==="saved"?(active?"Remove saved career":"Save career"):(active?"Remove from comparison":"Add to comparison");
-  const b=btn("", "icon-button"+(active?" active":""),()=>toggle(item.id,kind),kind==="saved"?"bookmark":"columns");
+  const b=btn("", (labeled?"secondary action-labeled":"icon-button")+(active?" active":""),()=>toggle(item.id,kind),kind==="saved"?"bookmark":"columns");
+  if(labeled)b.prepend(el("span","action-label",active?"Remove saved":label));
   b.title=label;b.setAttribute("aria-label",label+": "+meta(item).name);b.setAttribute("aria-pressed",String(active));b.dataset.action=kind;b.dataset.id=item.id;return b;
 }
 function refreshActions(){
@@ -276,7 +302,10 @@ function refreshActions(){
     const item=itemFor(b.dataset.id);
     const label=b.dataset.action==="saved"?(on?"Remove saved career":"Save career"):(on?"Remove from comparison":"Add to comparison");
     b.title=label;b.setAttribute("aria-label",label+": "+(item?meta(item).name:b.dataset.id));
-  });updateCounts();
+    if(b.querySelector(".action-label"))b.querySelector(".action-label").textContent=on?"Remove saved":label;
+  });
+  document.querySelectorAll("[data-plan-action]").forEach(b=>b.firstChild.textContent=planLabel(b.dataset.planAction));
+  updateCounts();
 }
 function toggle(id,kind){
   if(!isPublished(id)){notify("Only published careers can be added.");return;}
@@ -312,14 +341,18 @@ function preferenceNotes(id,choices){
   prompts.slice(0,3).forEach(p=>section.append(el("p","",p)));
   return section;
 }
-function card(c,match=null,comparisonView=false,preferences=null){
+function card(c,match=null,comparisonView=false,preferences=null,rank=0){
   const m=meta(c),available=c.status==="published",node=el(match?"article":"div","career-card"+(!available?" pending":"")+(match?" result-card":""));
   node.style.setProperty("--career-color",m.fg);
   const top=el("div","card-top");top.append(careerIcon(c),el("span","category-name",m.category));
   if(available&&c.id)top.append(actionButton(c,"saved"));
   const title=el("h3","",match?match.title:m.name);
+  if(match){
+    node.classList.toggle("top-match",rank===0);
+    node.append(el("span","match-rank",rank===0?"Top search match":"Related pathway"));
+  }
   node.append(top,title);
-  if(match){node.append(el("p","reason","Why it fits: "+match.reason));node.append(sourceList(match.sources));const notes=preferenceNotes(c.id,preferences);if(notes)node.append(notes);}
+  if(match){node.append(el("p","reason","Why this appeared: "+match.reason));node.append(sourceList(match.sources));const notes=preferenceNotes(c.id,preferences);if(notes)node.append(notes);}
   else if(available)node.append(el("p","summary",clean(c.summary)||"Explore reviewed responsibilities, skills, education and sources."));
   else node.append(el("p","","Career research is awaiting independent review."));
   const bottom=el("div","card-bottom");
@@ -329,10 +362,10 @@ function card(c,match=null,comparisonView=false,preferences=null){
   node.append(bottom);return node;
 }
 function render(matches,preferences=null){
-  for(const match of matches){
+  for(const [rank,match] of matches.entries()){
     const found=match.id?itemFor(match.id):published().find(c=>c.title===match.title);
     const c=found?.status==="published"?found:{id:null,title:match.title,status:"published"};
-    results.append(card(c,match,false,preferences));
+    results.append(card(c,match,false,preferences,rank));
   }
 }
 form.addEventListener("submit",async event=>{
@@ -370,12 +403,14 @@ function renderDirectory(){
   if(!state.catalog.length)home.append(empty("No career records yet","The content catalog has not been imported."));
   else state.catalog.slice(0,6).forEach(c=>home.append(card(c)));
   const q=$("#catalog-search").value.trim().toLowerCase(),category=$("#category").value,availability=$("#availability").value;
-  const filtered=state.catalog.filter(c=>(!q||[c.title,meta(c).name,meta(c).category,c.tags||""].join(" ").toLowerCase().includes(q))&&(!category||meta(c).category===category)&&(!availability||(availability==="published"?c.status==="published":c.status!=="published")));
+  const filtered=state.catalog.filter(c=>(!q||[c.title,meta(c).name,meta(c).category,c.tags||"",...(c.status==="published"?(preparation[c.id]?.skills||[]).map(k=>skillLabels[k]):[])].join(" ").toLowerCase().includes(q))&&(!category||meta(c).category===category)&&(!availability||(availability==="published"?c.status==="published":c.status!=="published")));
+  $("#clear-filters").hidden=!q&&!category&&!availability;
   $("#catalog-status").textContent=filtered.length+" "+(filtered.length===1?"pathway":"pathways")+" shown · "+filtered.filter(c=>c.status==="published").length+" published";
   if(!filtered.length)catalog.append(empty("No careers found","Try another search or change the filters."));
   else filtered.forEach(c=>catalog.append(card(c)));
 }
 ["#catalog-search","#category","#availability"].forEach(s=>$(s).addEventListener(s==="#catalog-search"?"input":"change",renderDirectory));
+$("#clear-filters").addEventListener("click",()=>{for(const s of ["#catalog-search","#category","#availability"])$(s).value="";renderDirectory();$("#catalog-search").focus();});
 async function getDetail(id){
   if(state.details.has(id))return state.details.get(id);
   if(!isPublished(id))throw new Error("Not published");
@@ -446,10 +481,20 @@ async function renderProfile(id,version){
     const c=itemFor(id),m=meta(c),header=el("div","profile-header");
     const heading=el("div","profile-heading");heading.append(el("span","category-name",m.category),el("h1","",d.title),el("p","", "Written by "+d.author+" · Reviewed by "+d.reviewer));
     const tags=el("div","tag-list");(d.tags||"").split(",").filter(Boolean).forEach(t=>tags.append(el("span","tag",t.trim())));heading.append(tags);
-    const actions=el("div","profile-actions");actions.append(actionButton(c,"saved"),actionButton(c,"compare"),link("Compare careers","#compare","secondary","columns"),btn("Start learning plan","primary",()=>startPlan(id),"route"));heading.append(actions);
+    const actions=el("div","profile-actions");actions.append(actionButton(c,"saved",true),compareProfile(c),planButton(id));heading.append(actions);
     header.append(careerIcon(c),heading);root.append(header);
     const grid=el("div","profile-grid"),left=el("div"),right=el("div");
-    d.sections.forEach((s,i)=>{left.append(profileSection(s));if(i===0){const day=workdaySection(id);if(day)left.append(day);}});
+    const facts=d.sections.filter(s=>/education|pay|salary|outlook/i.test(s.heading));
+    const limits=relevantSections(d,/limitations/i);
+    if(facts.length){
+      const snapshot=el("section","profile-section occupation-snapshot"),columns=el("div","snapshot-grid");
+      snapshot.append(el("h2","","Education, pay & outlook"),el("p","muted","Reviewed occupational research · national figures, not starting salaries."));
+      facts.forEach(s=>{const item=el("div","snapshot-fact");item.append(el("h3","",s.heading),el("p","",clean(s.text)));if(s.sources.length)item.append(sourceList(s.sources));columns.append(item);});
+      snapshot.append(columns);
+      limits.forEach(s=>{const note=el("div","scope-note");note.append(el("strong","","Occupational context"),el("p","",clean(s.text)));if(s.sources.length)note.append(sourceList(s.sources));snapshot.append(note);});
+      root.append(snapshot);
+    }
+    d.sections.forEach((s,i)=>{if(!facts.includes(s)&&!(facts.length&&limits.includes(s)))left.append(profileSection(s));if(i===0){const day=workdaySection(id);if(day)left.append(day);}});
     const sources=el("section","profile-section");sources.append(el("h2","","Original sources"),el("p","","Open the underlying occupational information to verify claims. Related occupations may not exactly match a career title."));
     sources.append(sourceList(d.sections.flatMap(s=>s.sources)));right.append(sources);
     const next=el("section","profile-section learning-preview"),guide=preparation[id];
@@ -458,7 +503,7 @@ async function renderProfile(id,version){
       const coverage=skillCoverage(id);
       next.append(el("h3","","Starter learning topics"),el("p","",coverage.known+" of "+coverage.total+" topics marked familiar"),skillTags(id),el("h3","","Starter project"),el("p","project-title",guide.project),el("p","",guide.outcome));
     }
-    next.append(btn("Open my learning plan","primary",()=>startPlan(id),"arrow"));right.prepend(next);
+    right.prepend(next);
     if(guide){const learning=el("section","profile-section resource-panel"),expand=el("details");learning.append(el("h2","","Learning resources"),el("p","muted","Supplemental tutorials and references, separate from occupational citations."));expand.append(el("summary","","View resources for all "+guide.skills.length+" topics"),relatedResources(id));learning.append(expand);right.insertBefore(learning,sources);}
     grid.append(left,right);root.append(grid);
   }catch{if(version===state.version)root.append(empty("Could not open the career profile","Try again from the directory.","Explore careers","#explore"));}
@@ -467,23 +512,43 @@ function renderSaved(){
   const root=$("#saved-view");root.replaceChildren();
   const items=published().filter(c=>state.saved.includes(c.id));
   if(!items.length)root.append(empty("Your collection is empty","Bookmark a published pathway to keep it here.","Explore careers","#explore","bookmark"));
-  else items.forEach(c=>root.append(card(c)));
+  else items.forEach(c=>{
+    const n=card(c),top=n.querySelector(".card-top"),save=top.querySelector('[data-action="saved"]');
+    if(save)save.remove();
+    const done=completedSteps(c.id).size,total=planSteps(c.id).length,coverage=skillCoverage(c.id);
+    const progress=el("div","saved-progress");
+    progress.append(el("strong","",done+" of "+total+" roadmap steps complete"),progressBar(done,total,meta(c).name+" roadmap progress"));
+    if(coverage.total)progress.append(el("p","muted",coverage.known+" of "+coverage.total+" topics marked familiar"));
+    n.insertBefore(progress,n.querySelector(".card-bottom"));
+    const actions=el("div","saved-actions");actions.append(planButton(c.id),actionButton(c,"saved",true));n.append(actions);root.append(n);
+  });
 }
 function relevantSections(d,pattern){return d.sections.filter(s=>pattern.test(s.heading));}
+function compareFacts(d,pattern,includeScope=false){
+  const box=el("div","compare-facts"),ss=relevantSections(d,pattern);
+  if(!ss.length)box.append(el("p","muted","Not specified in published content."));
+  ss.forEach(s=>{box.append(el("p","",clean(s.text)));if(s.sources.length)box.append(sourceList(s.sources));});
+  if(includeScope)relevantSections(d,/limitations/i).forEach(s=>{const note=el("div","scope-note");note.append(el("strong","","Occupational context"),el("p","",clean(s.text)));if(s.sources.length)note.append(sourceList(s.sources));box.append(note);});
+  return box;
+}
 async function renderCompare(){
   const token=++compareBuild;
   const root=$("#compare-view");root.replaceChildren();
   const items=published(),selected=items.filter(c=>state.compare.includes(c.id));
   const picker=el("div","compare-select"),select=el("select");select.setAttribute("aria-label","Choose a career to compare");
   select.append(new Option("Select a published career…",""),...items.filter(c=>!state.compare.includes(c.id)).map(c=>new Option(meta(c).name,c.id)));
-  const add=btn("Add career","primary",()=>{if(select.value)toggle(select.value,"compare");},"plus");add.disabled=selected.length>=3||select.options.length===1;
+  const add=btn("Add career","primary",()=>{if(select.value)toggle(select.value,"compare");},"plus");
+  const updateAdd=()=>{add.disabled=!select.value||selected.length>=3;};select.addEventListener("change",updateAdd);select.disabled=selected.length>=3;updateAdd();
   picker.append(select,add);root.append(picker);
   if(selected.length<2){root.append(el("p","compare-notice",selected.length+" of at least 2 careers selected. You can compare up to three published careers."));
     if(selected.length){const g=el("div","career-grid");selected.forEach(c=>g.append(card(c,null,true)));root.append(g);}
     else root.append(empty("Choose careers to compare","Add careers here, or select the compare icon from the career directory.","Browse careers","#explore","columns"));return;}
+  if(selected.length===3)root.append(el("p","compare-notice","Comparison is full. Remove a career to add another."));
+  const loading=el("p","muted","Loading reviewed profiles…");root.append(loading);
   try{
     const ds=await Promise.all(selected.map(c=>getDetail(c.id)));
     if(token!==compareBuild||state.page!=="compare")return;
+    loading.remove();
     const wrap=el("div","compare-wrap"),table=el("table","comparison-table"),head=el("thead"),hr=el("tr");hr.append(el("th","","Career"));
     ds.forEach(d=>{
       const th=el("th"), heading=el("div","compare-column-heading");
@@ -495,9 +560,11 @@ async function renderCompare(){
     const summaryRows=[
       ["Career focus",d=>el("p","",preparation[d.id]?.focus||"See reviewed career profile.")],
       ["Work activities",d=>el("p","",preparation[d.id]?.activities||"See reviewed career profile.")],
+      ["Education",d=>compareFacts(d,/education/i)],
+      ["Pay and outlook",d=>compareFacts(d,/pay|salary|outlook/i,true)],
       ["Starter learning topics",d=>skillTags(d.id)],
       ["Suggested project",d=>{const box=el("div");const guide=preparation[d.id];if(guide)box.append(el("strong","",guide.project),el("p","project-outcome",guide.outcome));else box.append(el("p","muted","No project guide yet."));return box;}],
-      ["Your next step",d=>{const box=el("div","compare-next");const n=skillCoverage(d.id);if(n.total)box.append(el("p","",n.known+" of "+n.total+" suggested topics marked familiar"));box.append(btn("Open learning plan","secondary",()=>startPlan(d.id),"route"));return box;}]
+      ["Your next step",d=>{const box=el("div","compare-next");const n=skillCoverage(d.id);if(n.total)box.append(el("p","",n.known+" of "+n.total+" suggested topics marked familiar"));box.append(planButton(d.id,"secondary"));return box;}]
     ];
     for(const [label,build] of summaryRows){
       const row=el("tr"),th=el("th","",label);th.scope="row";row.append(th);
@@ -516,7 +583,7 @@ async function renderCompare(){
       detail.append(summary,grid);evidence.append(detail);
     }
     evidence.append(el("p","compare-notice","Statistics retain their original occupational and time-period context. They're not starting salary estimates."));root.append(evidence);
-  }catch{if(token===compareBuild&&state.page==="compare")root.append(empty("Comparison unavailable","One of the published profiles could not be loaded."));}
+  }catch{loading.remove();if(token===compareBuild&&state.page==="compare")root.append(empty("Comparison unavailable","One of the published profiles could not be loaded."));}
 }
 let compareBuild=0;
 const milestones=["Read the career overview and typical responsibilities","Review the listed skills and identify what to practice","Open an original source and check education requirements","Choose a small project idea and write down a next step"];
@@ -604,7 +671,7 @@ function portabilityPanel(){
   const panel=el("section","prep-panel portability-panel"),header=el("div","prep-panel-heading"),row=el("div","portability-actions"),file=el("input"),status=el("p","import-status");
   header.append(el("h2","","Keep a copy of your plan"),el("p","","Export a backup, merge a previous plan into this browser, or print the selected roadmap."));
   file.type="file";file.accept=".json,application/json";file.hidden=true;file.setAttribute("aria-label","Import Pathways learning plan");status.setAttribute("role","status");
-  const load=btn("Import","secondary",()=>file.click(),"plus"),print=btn("Print roadmap","secondary",()=>window.print(),"book");
+  const load=btn("Import","secondary",()=>file.click(),"plus"),print=btn("Print roadmap","secondary",()=>{const closed=[...document.querySelectorAll("#prepare-view .roadmap-details:not([open])")];closed.forEach(d=>d.open=true);try{window.print();}finally{closed.forEach(d=>d.open=false);}},"book");
   print.disabled=!state.saved.some(isPublished);row.append(btn("Export","secondary",downloadPlan,"external"),load,print);
   file.addEventListener("change",async()=>{
     const chosen=file.files?.[0];if(!chosen)return;load.disabled=true;
@@ -643,37 +710,55 @@ function renderPrepare(){
       });
     });group.append(list);skillBox.append(group);
   }
-  inventory.append(skillBox);side.append(portabilityPanel(),inventory);
-  const selection=el("section","prep-panel plan-picker"),selectHead=el("div","prep-panel-heading");selectHead.append(el("h2","","Your saved pathways"),el("p","","Choose a career to see its specific plan."));selection.append(selectHead);
-  if(items.length){
+  const relevantKeys=new Set(preparation[focus?.id]?.skills||[]);
+  let showAll=!relevantKeys.size;
+  const filter=btn("","secondary inventory-filter",()=>{showAll=!showAll;applyInventoryFilter();});
+  function applyInventoryFilter(){
+    skillBox.querySelectorAll(".skill-option").forEach(row=>{row.hidden=!showAll&&!relevantKeys.has(row.querySelector("select").dataset.skill);});
+    skillBox.querySelectorAll("fieldset").forEach(group=>{group.hidden=!group.querySelector(".skill-option:not([hidden])");});
+    filter.textContent=showAll?"Show current career’s topics":"Show all "+Object.keys(skillLabels).length+" topics";
+    filter.setAttribute("aria-pressed",String(showAll));
+  }
+  if(relevantKeys.size)inventory.append(filter);
+  inventory.append(skillBox);applyInventoryFilter();side.append(inventory,portabilityPanel());
+  if(items.length>1){
+    const selection=el("section","prep-panel plan-picker"),selectHead=el("div","prep-panel-heading");
+    selectHead.append(el("h2","","Active roadmap"));selection.append(selectHead);
     const choice=el("select");choice.setAttribute("aria-label","Select roadmap career");choice.append(...items.map(c=>new Option(meta(c).name,c.id)));choice.value=focus.id;
-    choice.addEventListener("change",()=>{state.focus=choice.value;writeLocal("focus",state.focus);renderPrepare();$("#prepare-view select[aria-label='Select roadmap career']")?.focus();});selection.append(choice);
-    const list=el("div","plan-options");items.forEach(c=>{
-      const b=btn("","plan-option"+(c.id===focus.id?" selected":""),()=>{if(c.id!==focus.id){state.focus=c.id;writeLocal("focus",state.focus);renderPrepare();$("#prepare-view select[aria-label='Select roadmap career']")?.focus();}});
-      b.setAttribute("aria-pressed",String(c.id===focus.id));const summary=el("span","plan-option-copy");summary.append(el("strong","",meta(c).name),el("small","",completedSteps(c.id).size+" / "+planSteps(c.id).length+" steps"));summary.dataset.planCount=c.id;b.append(careerIcon(c),summary,icon("arrow"));list.append(b);
-    });selection.append(list,link("Explore more careers","#explore","text-link"));
-  }else selection.append(empty("Save your first career","Pick a published pathway to unlock a tailored learning plan.","Explore careers","#explore","route"));
-  main.append(selection);
+    choice.addEventListener("change",()=>{state.focus=choice.value;writeLocal("focus",state.focus);renderPrepare();$("#prepare-view select[aria-label='Select roadmap career']")?.focus();});selection.append(choice);main.append(selection);
+  }else if(!items.length)main.append(empty("Save your first career","Pick a published pathway to unlock a tailored learning plan.","Explore careers","#explore","route"));
   const learning=el("section","prep-panel learning-summary");
   function renderLearningSummary(){
-    learning.replaceChildren();
+    const wasOpen=learning.querySelector("details")?.open||false;learning.replaceChildren();
     if(!focus){learning.append(el("h2","","Discover what to learn next"),el("p","muted","Your experience levels will be compared with a saved career’s suggested practice topics."));return;}
     const coverage=skillCoverage(focus.id);
-    const learningHead=el("div","learning-head"),copy=el("div");copy.append(el("h2","","What to learn next"),el("p","muted","Suggested topics for "+meta(focus).name));learningHead.append(copy,btn("Edit skills","secondary",()=>{inventory.scrollIntoView({block:"start",behavior:"auto"});inventory.querySelector("select")?.focus({preventScroll:true});}));learning.append(learningHead);
+    const learningHead=el("div","learning-head"),copy=el("div");copy.append(el("h2","","What to learn next"),el("p","muted","Suggested topics for "+meta(focus).name));learningHead.append(copy,btn("Edit skills","secondary",()=>{inventory.scrollIntoView({block:"start",behavior:"auto"});inventory.querySelector(".skill-option:not([hidden]) select")?.focus({preventScroll:true});}));learning.append(learningHead);
     if(!coverage.total){learning.append(el("p","","A tailored topic list has not been added for this career."));return;}
     const row=el("div","coverage-row");row.append(el("strong","",coverage.known+" of "+coverage.total+" topics"),el("span","",Math.round(coverage.known/coverage.total*100)+"% marked familiar"));learning.append(row,progressBar(coverage.known,coverage.total,"Familiar starter topics"));
-    learning.append(el("p","learning-note","Topics are ordered by your self-reported experience. These are learning suggestions, not a job readiness score."),relatedResources(focus.id));
+    const skills=skillsFor(focus.id).sort((a,b)=>a.level-b.level),first=skills[0],r=resources[first.key];
+    if(r){
+      const priority=el("div","priority-learning");priority.append(el("strong","",first.level<2?"Start here: "+first.label:"Practice next: "+first.label),el("p","",r[3]),externalLearningLink(r[0],r[2]));learning.append(priority);
+    }
+    const expand=el("details","roadmap-details");expand.open=wasOpen;expand.append(el("summary","","View all "+skills.length+" learning resources"),relatedResources(focus.id));learning.append(expand,el("p","learning-note","Topics are ordered by self-reported experience, not a job readiness score."));
+
   }
-  renderLearningSummary();main.append(learning);
+  renderLearningSummary();
   if(focus){
     const guide=preparation[focus.id],steps=planSteps(focus.id),done=completedSteps(focus.id),plan=el("section","prep-panel roadmap-card custom-roadmap");
     const heading=el("div","roadmap-heading"),title=el("div");title.append(el("h2","",meta(focus).name+" roadmap"),el("p","","Research first, then build something practical."));heading.append(careerIcon(focus),title);plan.append(heading);
     const progressText=el("p","roadmap-count",done.size+" of "+steps.length+" steps complete"),track=progressBar(done.size,steps.length,"Roadmap progress");plan.append(progressText,track);
+    const next=el("div","next-milestone");next.setAttribute("role","status");
+    function updateNext(){
+      next.replaceChildren();const step=steps.find(s=>!done.has(s.id));
+      next.append(el("span","project-kicker",step?"YOUR NEXT STEP":"ROADMAP COMPLETE"),el("strong","",step?step.title:"All roadmap steps complete"));
+      if(step?.desc)next.append(el("p","",step.desc));else if(!step)next.append(el("p","","Review your project deliverables and save a link to your finished work."));
+    }
+    updateNext();plan.append(next);
     function updateStep(row,check,step){
       check.checked?done.add(step.id):done.delete(step.id);state.progress[focus.id]=[...done];writeLocal("progress",state.progress);
       progressText.textContent=done.size+" of "+steps.length+" steps complete";track.firstElementChild.style.width=done.size/steps.length*100+"%";track.setAttribute("aria-valuenow",String(done.size));row.classList.toggle("checked",check.checked);
       overview.querySelector('[data-stat="2"]').textContent=String(items.reduce((sum,c)=>sum+completedSteps(c.id).size,0));
-      selection.querySelectorAll("[data-plan-count]").forEach(node=>{if(node.dataset.planCount===focus.id)node.querySelector("small").textContent=done.size+" / "+steps.length+" steps";});
+      updateNext();
     }
     function renderSteps(group,label){
       plan.append(el("h3","roadmap-phase",label));
@@ -684,11 +769,13 @@ function renderPrepare(){
     renderSteps(steps.slice(0,milestones.length),"Research fundamentals");
     if(guide){
       const project=el("div","project-box"),mark=el("span","mini-mark");mark.append(icon("code"));const copy=el("div");copy.append(el("span","project-kicker","SUGGESTED PORTFOLIO PROJECT"),el("h3","",guide.project),el("p","",guide.outcome));project.append(mark,copy);plan.append(project);
-      renderSteps(steps.slice(milestones.length),"Build your starter project");plan.append(portfolioPanel(focus.id));
+      renderSteps(steps.slice(milestones.length),"Build your starter project");
+      const projectDetails=el("details","roadmap-details project-details");
+      projectDetails.append(el("summary","","Project deliverables & optional link"),portfolioPanel(focus.id));plan.append(projectDetails);
     }
-    plan.append(link("Read reviewed career profile",profileURL(focus.id),"text-link"));main.append(plan);
+    const planLinks=el("div","roadmap-links");planLinks.append(link("Read reviewed career profile",profileURL(focus.id),"text-link"),link("Explore more careers","#explore","text-link"));plan.append(planLinks);main.append(plan);
   }
-  layout.append(main,side);root.append(layout);
+  main.append(learning);layout.append(main,side);root.append(layout);
 }
 const pages={discover:"Discover",explore:"Explore careers",compare:"Compare",prepare:"My roadmap",saved:"Saved careers",profile:"Career profile",about:"About"};
 function renderPage(){
@@ -697,7 +784,7 @@ function renderPage(){
   const changed=state.page!==p;state.page=p;const version=++state.version;
   document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!=="view-"+p);
   document.querySelectorAll("[data-page]").forEach(a=>{if(a.dataset.page===(p==="profile"?"explore":p))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
-  $("#breadcrumb").textContent=pages[p];document.title=pages[p]+" | Pathways";
+  $("#breadcrumb").textContent=pages[p];document.title=pages[p]+" | Pathways";renderComparisonTray();
   if(changed)window.scrollTo(0,0);
   if(p==="profile"){let id;try{id=decodeURIComponent(hash.slice(7));}catch{id="";}renderProfile(id,version);}
   if(p==="saved")renderSaved();if(p==="compare")renderCompare();if(p==="prepare")renderPrepare();
