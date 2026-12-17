@@ -31,3 +31,9 @@ The enhancement incorporates the previously deployed six-pathway integration (co
 The TF-IDF matcher retains Edgar's existing cosine ranking and safeguard against incidental one-word overlaps in section prose. Match explanations now identify actual overlapping query terms and distinguish team perspectives. The existing `matches` response remains compatible and adds the pathway ID.
 
 Run `python -m app.importer` and `python -m uvicorn app.main:app --reload` from the root. Open the local root URL, not the standalone static prototype, to exercise the catalog and profiles. Every feature uses the existing backend; no new service or framework is required.
+
+### Personal preparation workspace
+
+The six reviewed careers now have separate starter projects and eight planning steps each (the original four research steps, plus four project steps). The shared 22-topic skills inventory is self-reported; it highlights unmarked suggested learning topics, not minimum hiring requirements, assessed proficiency, or a prediction of employability. The same skill selections are reflected across saved career plans, profiles, and comparison summaries. All preferences, progress, and selected topics stay in this browser. Existing numeric checklist IDs are preserved, while project step IDs are scoped to an individual career. Removing a saved career hides its plan but does not erase previously completed steps.
+
+Comparison presents concise career summaries derived from the published profiles first, then links to the full reviewed evidence (including the original citations, occupational caveats, and attributed team perspectives). Planning guidance lives separately in the frontend, never in the matching index, source manifest, or publication records. New careers can be browsed and saved with the generic research checklist even before optional starter guidance is added. See the [content expansion queue](../../docs/content-expansion-queue.md) for suggested future review work.

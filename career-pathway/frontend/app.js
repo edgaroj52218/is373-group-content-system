@@ -61,7 +61,7 @@ function listState(kind) {
   const v=readLocal(kind,[]);
   return Array.isArray(v) ? [...new Set(v.filter(x=>typeof x==="string"))] : [];
 }
-const state={catalog:[],loaded:false,error:false,saved:listState("saved"),compare:listState("compare").slice(0,3),progress:readLocal("progress",{}),details:new Map(),page:"discover",version:0};
+const state={catalog:[],loaded:false,error:false,saved:listState("saved"),compare:listState("compare").slice(0,3),progress:readLocal("progress",{}),skills:listState("skills"),focus:readLocal("focus",null),details:new Map(),page:"discover",version:0};
 if(!state.progress || typeof state.progress!=="object" || Array.isArray(state.progress))state.progress={};
 const identity={
   "PW-SOFTWARE":{name:"Software Developer",category:"Development",icon:"code",fg:"#4b75b4",bg:"#e7eef9",order:0},
@@ -71,6 +71,73 @@ const identity={
   "PW-SUPPORT":{name:"IT Support Specialist",category:"IT Operations",icon:"monitor",fg:"#a87331",bg:"#faefdd",order:4},
   "PW-NETWORK":{name:"Network Administrator",category:"Networking",icon:"network",fg:"#6275a6",bg:"#e8edf7",order:5}
 };
+// Supplemental planning guidance, not occupational claims or employer requirements.
+// Stable topic IDs are shared across careers. The reviewed Markdown remains authoritative.
+const skillLabels={
+  programming:"Programming basics",git:"Git & version control",debugging:"Debugging",
+  testing:"Software testing",web:"Web fundamentals",documentation:"Technical documentation",
+  networking:"Networking basics",linux:"Linux & command line",dns:"DNS & connectivity",
+  permissions:"Accounts & permissions",containers:"Containers",monitoring:"System monitoring",
+  security:"Security fundamentals",logs:"Log analysis",communication:"User communication",
+  troubleshooting:"Troubleshooting",hardware:"Computer hardware",spreadsheets:"Spreadsheets",
+  sql:"SQL",cleaning:"Data cleaning",statistics:"Basic statistics",visualization:"Data visualization"
+};
+const preparation={
+  "PW-SOFTWARE":{
+    focus:"Build and maintain applications and software systems.",
+    activities:"Understand user needs, design features, test and document changes.",
+    skills:["programming","git","debugging","testing","web","documentation"],
+    project:"Build a small student-focused app",
+    outcome:"A working app with a README, version history and a feature test.",
+    steps:[["Choose a problem and sketch a feature","Define a small student problem and write a simple acceptance criterion."],["Build the smallest working version","Implement one useful feature and track changes with Git."],["Test and improve it","Test a normal case and an edge case; document one bug you fixed."],["Publish a portfolio-ready explanation","Write setup instructions and explain your design decisions."]]
+  },
+  "PW-SOC":{
+    focus:"Investigate security issues and protect networks and systems.",
+    activities:"Monitor security events, investigate breaches and communicate risks.",
+    skills:["security","networking","logs","linux","troubleshooting","documentation"],
+    project:"Investigate a fictional security alert",
+    outcome:"A short incident report with evidence, findings and recommended next steps.",
+    steps:[["Learn what security events look like","Review basic authentication and network concepts."],["Inspect sample logs","Use synthetic or public training logs; identify unusual events and record evidence."],["Write a timeline of the fictional incident","Distinguish observed evidence from assumptions and explain what you cannot determine."],["Prepare an incident report","Summarize findings and propose defensive improvements; use only authorized lab data."]]
+  },
+  "PW-DATA":{
+    focus:"Use data to answer practical questions (related BLS occupations).",
+    activities:"Gather and clean data, analyze patterns, visualize findings and explain conclusions.",
+    skills:["spreadsheets","sql","cleaning","statistics","visualization","documentation"],
+    project:"Answer a question with a public dataset",
+    outcome:"A cleaned dataset, a clear chart and a brief explanation of limitations.",
+    steps:[["Pick a public dataset and question","Choose a non-sensitive dataset and a question its columns can answer."],["Clean and document the data","Handle missing values, check duplicates and document your choices."],["Analyze and visualize","Use a spreadsheet or SQL to summarize patterns; create one informative chart."],["Explain what the results mean","Describe the finding and its limitations in a short reproducible report."]]
+  },
+  "PW-CLOUD":{
+    focus:"Explore connected cloud infrastructure through related network architecture work.",
+    activities:"Plan, test and document networks and diagnose connection failures.",
+    skills:["linux","networking","dns","containers","monitoring","documentation"],
+    project:"Deploy and diagram a small local service",
+    outcome:"A reproducible local deployment with a network diagram and troubleshooting notes.",
+    steps:[["Run a simple service locally","Practice Linux commands and identify which port the service listens on."],["Package the service","Try a local container and document how to start and stop it."],["Trace a request","Draw the connection between a client and the service; diagnose a simulated local failure."],["Document the deployment","Include startup instructions, a diagram and a connectivity checklist."]]
+  },
+  "PW-SUPPORT":{
+    focus:"Help people resolve problems with computers and software.",
+    activities:"Diagnose issues, guide users through fixes, record tickets and train users.",
+    skills:["troubleshooting","hardware","networking","communication","permissions","documentation"],
+    project:"Create a miniature help-desk knowledge base",
+    outcome:"Three simulated support tickets with clear, repeatable resolutions.",
+    steps:[["Create three fictional support tickets","Describe common problems, symptoms and questions to ask a user."],["Practice a systematic diagnosis","Reproduce harmless issues in a lab or use fictional cases; record your checks."],["Write user-friendly resolutions","Explain the steps in plain language and note when escalation is appropriate."],["Assemble a knowledge base","Organize the tickets and solutions and have someone check the instructions for clarity."]]
+  },
+  "PW-NETWORK":{
+    focus:"Keep network and computing infrastructure working reliably.",
+    activities:"Manage networks, servers, upgrades, performance and permissions.",
+    skills:["networking","dns","linux","permissions","monitoring","troubleshooting"],
+    project:"Build a small simulated network",
+    outcome:"A topology diagram, connectivity tests and documented troubleshooting steps.",
+    steps:[["Sketch a network topology","Diagram a few fictional devices, their connections and addresses."],["Configure an isolated practice network","Use a simulator or your own local lab to set up the devices."],["Test connectivity and access","Check local connectivity and practice diagnosing an intentionally introduced lab issue."],["Write an operations guide","Record configurations, test results and how to restore the lab to working order."]]
+  }
+};
+const skillGroups=[
+  ["Development",["programming","git","debugging","testing","web"]],
+  ["Systems & networks",["networking","linux","dns","permissions","containers","monitoring","hardware"]],
+  ["Security & operations",["security","logs","troubleshooting","communication","documentation"]],
+  ["Data & analytics",["spreadsheets","sql","cleaning","statistics","visualization"]]
+];
 const meta = item => identity[item.id]||{name:item.title,category:"IT Careers",icon:"compass",fg:"#367d64",bg:"#e3f3e9",order:99};
 const published = () => state.catalog.filter(c=>c.status==="published");
 const itemFor = id => state.catalog.find(c=>c.id===id);
@@ -213,6 +280,28 @@ async function getDetail(id){
   d.sections.forEach(s=>{if(typeof s.heading!=="string"||typeof s.text!=="string"||!Array.isArray(s.sources))throw new Error("Unexpected section");s.sources=s.sources.map(validSource);});
   state.details.set(id,d);return d;
 }
+function skillsFor(id){
+  return (preparation[id]?.skills||[]).map(key=>({key,label:skillLabels[key],known:state.skills.includes(key)}));
+}
+function skillCoverage(id){
+  const skills=skillsFor(id);return {known:skills.filter(s=>s.known).length,total:skills.length};
+}
+function skillTags(id,onlyMissing=false){
+  const tags=el("div","learning-tags");
+  for(const s of skillsFor(id).filter(s=>!onlyMissing||!s.known)){
+    const chip=el("span","learning-tag"+(s.known?" known":""),s.label);
+    if(s.known){chip.prepend(icon("check"));chip.title="Marked familiar in your skills inventory";}
+    tags.append(chip);
+  }
+  if(!tags.children.length)tags.append(el("span","muted",onlyMissing?"No unmarked topics in this starter list.":"No starter topics have been added yet."));
+  return tags;
+}
+function startPlan(id){
+  if(!isPublished(id))return;
+  state.focus=id;writeLocal("focus",id);
+  if(!state.saved.includes(id)){state.saved=[...state.saved.filter(isPublished),id];writeLocal("saved",state.saved);refreshActions();notify("Career saved to your roadmap");}
+  if(state.page==="prepare")renderPrepare();else location.hash="#prepare";
+}
 function profileSection(s){
   const section=el("section","profile-section");section.append(el("h2","",s.heading));
   if(s.kind==="judgment")section.append(el("span","editorial-label","Team perspective · not a sourced fact"));
@@ -228,13 +317,19 @@ async function renderProfile(id,version){
     const c=itemFor(id),m=meta(c),header=el("div","profile-header");
     const heading=el("div","profile-heading");heading.append(el("span","category-name",m.category),el("h1","",d.title),el("p","", "Written by "+d.author+" · Reviewed by "+d.reviewer));
     const tags=el("div","tag-list");(d.tags||"").split(",").filter(Boolean).forEach(t=>tags.append(el("span","tag",t.trim())));heading.append(tags);
-    const actions=el("div","profile-actions");actions.append(actionButton(c,"saved"),actionButton(c,"compare"),link("Compare careers","#compare","secondary","columns"),link("View my roadmap","#prepare","secondary","route"));heading.append(actions);
+    const actions=el("div","profile-actions");actions.append(actionButton(c,"saved"),actionButton(c,"compare"),link("Compare careers","#compare","secondary","columns"),btn("Start learning plan","primary",()=>startPlan(id),"route"));heading.append(actions);
     header.append(careerIcon(c),heading);root.append(header);
     const grid=el("div","profile-grid"),left=el("div"),right=el("div");
     d.sections.forEach(s=>left.append(profileSection(s)));
     const sources=el("section","profile-section");sources.append(el("h2","","Original sources"),el("p","","Open the underlying occupational information to verify claims. Related occupations may not exactly match a career title."));
     sources.append(sourceList(d.sections.flatMap(s=>s.sources)));right.append(sources);
-    const next=el("section","profile-section");next.append(el("h2","","Next step"),el("p","","Save this career, compare it with other published pathways, or start a research checklist."),btn("Save career","secondary",()=>{if(!state.saved.includes(id))toggle(id,"saved");else notify("Already saved");},"bookmark"),link("Open roadmap","#prepare","text-link"));right.append(next);
+    const next=el("section","profile-section learning-preview"),guide=preparation[id];
+    next.append(el("h2","","Your next step"),el("p","","Suggested practice, not formal job requirements."));
+    if(guide){
+      const coverage=skillCoverage(id);
+      next.append(el("h3","","Starter learning topics"),el("p","",coverage.known+" of "+coverage.total+" topics marked familiar"),skillTags(id),el("h3","","Starter project"),el("p","project-title",guide.project),el("p","",guide.outcome));
+    }
+    next.append(btn("Open my learning plan","primary",()=>startPlan(id),"arrow"));right.prepend(next);
     grid.append(left,right);root.append(grid);
   }catch{if(version===state.version)root.append(empty("Could not open the career profile","Try again from the directory.","Explore careers","#explore"));}
 }
@@ -270,31 +365,126 @@ async function renderCompare(){
       th.append(heading);hr.append(th);
     });head.append(hr);table.append(head);
     const body=el("tbody");
-    for(const [label,pattern] of [["Role and duties",/overview|what the job|what the role|responsibilit/i],["Skills and interests",/skills|interest|might fit|might enjoy/i],["Education",/education/i],["Pay and outlook",/pay|salary|outlook/i],["Preparation",/preparation|try this|experience/i],["Occupational limitations",/limitations/i]]){
+    const summaryRows=[
+      ["Career focus",d=>el("p","",preparation[d.id]?.focus||"See reviewed career profile.")],
+      ["Work activities",d=>el("p","",preparation[d.id]?.activities||"See reviewed career profile.")],
+      ["Starter learning topics",d=>skillTags(d.id)],
+      ["Suggested project",d=>{const box=el("div");const guide=preparation[d.id];if(guide)box.append(el("strong","",guide.project),el("p","project-outcome",guide.outcome));else box.append(el("p","muted","No project guide yet."));return box;}],
+      ["Your next step",d=>{const box=el("div","compare-next");const n=skillCoverage(d.id);if(n.total)box.append(el("p","",n.known+" of "+n.total+" suggested topics marked familiar"));box.append(btn("Open learning plan","secondary",()=>startPlan(d.id),"route"));return box;}]
+    ];
+    for(const [label,build] of summaryRows){
       const row=el("tr"),th=el("th","",label);th.scope="row";row.append(th);
-      ds.forEach(d=>{const td=el("td"),ss=relevantSections(d,pattern);if(!ss.length)td.append(el("p","muted","Not specified in published content."));
-        ss.forEach(s=>{if(s.kind==="judgment")td.append(el("span","editorial-label","Team perspective"));td.append(el("p","",clean(s.text)));if(s.sources.length)td.append(sourceList(s.sources));});row.append(td);});body.append(row);
+      ds.forEach(d=>{const td=el("td");td.append(build(d));row.append(td);});body.append(row);
     }
     table.append(body);wrap.append(table);root.append(wrap);
-    root.append(el("p","compare-notice","Statistics retain their original occupational and time-period context. They're not starting salary estimates."));
+    root.append(el("p","compare-notice","Career summaries are based on the reviewed profiles. Learning topics and projects are suggestions, not hiring requirements. Topic familiarity is self-reported, not a measure of job readiness."));
+    const evidence=el("section","evidence-section");
+    evidence.append(el("h2","","Explore the reviewed evidence"),el("p","muted","Open a section to see the original team research, context and source links."));
+    for(const [label,pattern] of [["Role and duties",/overview|what the job|what the role|responsibilit/i],["Skills and interests",/skills|interest|might fit|might enjoy/i],["Education",/education/i],["Pay and outlook",/pay|salary|outlook/i],["Preparation",/preparation|try this|experience/i],["Occupational limitations",/limitations/i]]){
+      const detail=el("details","evidence-detail"), summary=el("summary","",label),grid=el("div","evidence-grid");
+      grid.style.setProperty("--evidence-columns",String(ds.length));
+      ds.forEach(d=>{const col=el("div","evidence-column"),ss=relevantSections(d,pattern);col.append(link(meta(d).name,profileURL(d.id),"text-link",""));
+        if(!ss.length)col.append(el("p","muted","Not specified in published content."));
+        ss.forEach(s=>{const block=el("div","evidence-block");if(s.kind==="judgment")block.append(el("span","editorial-label","Team perspective"));block.append(el("p","",clean(s.text)));if(s.sources.length)block.append(sourceList(s.sources));col.append(block);});grid.append(col);});
+      detail.append(summary,grid);evidence.append(detail);
+    }
+    evidence.append(el("p","compare-notice","Statistics retain their original occupational and time-period context. They're not starting salary estimates."));root.append(evidence);
   }catch{if(token===compareBuild&&state.page==="compare")root.append(empty("Comparison unavailable","One of the published profiles could not be loaded."));}
 }
 let compareBuild=0;
 const milestones=["Read the career overview and typical responsibilities","Review the listed skills and identify what to practice","Open an original source and check education requirements","Choose a small project idea and write down a next step"];
+function planSteps(id){
+  // Original numeric IDs 0–3 remain unchanged to preserve existing progress.
+  const common=milestones.map((title,i)=>({id:i,title,desc:""}));
+  const specific=(preparation[id]?.steps||[]).map(([title,desc],i)=>({id:"project-"+(i+1),title,desc}));
+  return [...common,...specific];
+}
+function completedSteps(id){
+  const valid=new Set(planSteps(id).map(s=>s.id));
+  const raw=Array.isArray(state.progress[id])?state.progress[id]:[];
+  return new Set(raw.filter(i=>valid.has(i)));
+}
+function progressBar(value,total,label){
+  const track=el("div","progress-track"),bar=el("div");
+  track.setAttribute("role","progressbar");track.setAttribute("aria-label",label);
+  track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(total||1));track.setAttribute("aria-valuenow",String(value));
+  bar.style.width=(total?value/total*100:0)+"%";track.append(bar);return track;
+}
 function renderPrepare(){
-  const root=$("#prepare-view");root.replaceChildren();const items=published().filter(c=>state.saved.includes(c.id));
-  if(!items.length){root.append(empty("Start with a career that interests you","Save a published career to create your own research and preparation checklist.","Explore careers","#explore","route"));return;}
-  root.append(el("p","compare-notice","Suggested research steps are planning prompts, not published occupation requirements. Progress stays in this browser."));
-  const grid=el("div","roadmap-grid");items.forEach(c=>{
-    const card=el("section","roadmap-card"),m=meta(c),progress=Array.isArray(state.progress[c.id])?state.progress[c.id]:[];
-    const checked=progress.filter(i=>Number.isInteger(i)&&i>=0&&i<milestones.length).length;
-    card.append(careerIcon(c),el("h2","",m.name),el("p","",checked+" of "+milestones.length+" research steps complete"));
-    const track=el("div","progress-track"),bar=el("div");bar.style.width=checked/milestones.length*100+"%";track.append(bar);card.append(track);
-    milestones.forEach((label,i)=>{
-      const row=el("label","roadmap-step"+(progress.includes(i)?" checked":"")),check=el("input");check.type="checkbox";check.checked=progress.includes(i);row.append(check,el("span","",label));
-      check.addEventListener("change",()=>{const next=new Set(Array.isArray(state.progress[c.id])?state.progress[c.id]:[]);check.checked?next.add(i):next.delete(i);state.progress[c.id]=[...next];writeLocal("progress",state.progress); const count=next.size;card.querySelector("p").textContent=count+" of "+milestones.length+" research steps complete";bar.style.width=count/milestones.length*100+"%";row.classList.toggle("checked",check.checked);});card.append(row);
-    });card.append(link("Read career profile",profileURL(c.id)));grid.append(card);
-  });root.append(grid);
+  const root=$("#prepare-view");root.replaceChildren();
+  if(!state.loaded){root.append(el("p","muted","Loading your roadmap…"));return;}
+  if(state.error){root.append(empty("Roadmap unavailable","The career catalog could not be loaded."));return;}
+  const items=published().filter(c=>state.saved.includes(c.id));
+  const focus=items.find(c=>c.id===state.focus)||items[0];
+  root.append(el("p","compare-notice","Your plans and skills stay in this browser. Suggested activities are for learning, not formal prerequisites or tests of aptitude."));
+  const overview=el("div","prep-stats"), inventoryCount=()=>state.skills.filter(k=>Object.hasOwn(skillLabels,k)).length;
+  const stats=[
+    ["bookmark",String(items.length),"Saved careers"],
+    ["check",String(inventoryCount()),"Topics marked familiar"],
+    ["route",String(items.reduce((sum,c)=>sum+completedSteps(c.id).size,0)),"Steps completed"]
+  ];
+  stats.forEach(([ico,value,label],i)=>{const tile=el("div","prep-stat"),mark=el("span","mini-mark"),info=el("div"),number=el("strong","prep-number",value);mark.append(icon(ico));number.dataset.stat=String(i);info.append(number,el("span","",label));tile.append(mark,info);overview.append(tile);});root.append(overview);
+  const layout=el("div","prep-layout"),main=el("div","prep-main"),side=el("div","prep-side");
+  const inventory=el("section","prep-panel inventory-panel"),inventoryHeading=el("div","prep-panel-heading");
+  inventoryHeading.append(el("h2","","My skills inventory"),el("p","","Mark topics you feel familiar with. You can update them anytime."));inventory.append(inventoryHeading);
+  const skillBox=el("div","inventory-groups");
+  for(const [label,keys] of skillGroups){
+    const group=el("fieldset","inventory-group"),legend=el("legend","",label),list=el("div","inventory-options");group.append(legend);
+    keys.forEach(key=>{
+      const row=el("label","skill-option"),check=el("input");check.type="checkbox";check.checked=state.skills.includes(key);check.value=key;
+      row.append(check,el("span","",skillLabels[key]));list.append(row);
+      check.addEventListener("change",()=>{
+        state.skills=check.checked?[...new Set([...state.skills,key])]:state.skills.filter(k=>k!==key);
+        writeLocal("skills",state.skills);overview.querySelector('[data-stat="1"]').textContent=String(inventoryCount());renderLearningSummary();
+      });
+    });group.append(list);skillBox.append(group);
+  }
+  inventory.append(skillBox);side.append(inventory);
+  const selection=el("section","prep-panel plan-picker"),selectHead=el("div","prep-panel-heading");selectHead.append(el("h2","","Your saved pathways"),el("p","","Choose a career to see its specific plan."));selection.append(selectHead);
+  if(items.length){
+    const choice=el("select");choice.setAttribute("aria-label","Select roadmap career");choice.append(...items.map(c=>new Option(meta(c).name,c.id)));choice.value=focus.id;
+    choice.addEventListener("change",()=>{state.focus=choice.value;writeLocal("focus",state.focus);renderPrepare();$("#prepare-view select[aria-label='Select roadmap career']")?.focus();});selection.append(choice);
+    const list=el("div","plan-options");items.forEach(c=>{
+      const b=btn("","plan-option"+(c.id===focus.id?" selected":""),()=>{if(c.id!==focus.id){state.focus=c.id;writeLocal("focus",state.focus);renderPrepare();$("#prepare-view select[aria-label='Select roadmap career']")?.focus();}});
+      b.setAttribute("aria-pressed",String(c.id===focus.id));const summary=el("span","plan-option-copy");summary.append(el("strong","",meta(c).name),el("small","",completedSteps(c.id).size+" / "+planSteps(c.id).length+" steps"));summary.dataset.planCount=c.id;b.append(careerIcon(c),summary,icon("arrow"));list.append(b);
+    });selection.append(list,link("Explore more careers","#explore","text-link"));
+  }else selection.append(empty("Save your first career","Pick a published pathway to unlock a tailored learning plan.","Explore careers","#explore","route"));
+  main.append(selection);
+  const learning=el("section","prep-panel learning-summary");
+  function renderLearningSummary(){
+    learning.replaceChildren();
+    if(!focus){learning.append(el("h2","","Discover what to learn next"),el("p","muted","Your marked topics will be compared with a saved career’s suggested practice topics."));return;}
+    const coverage=skillCoverage(focus.id);
+    const learningHead=el("div","learning-head"),copy=el("div");copy.append(el("h2","","What to learn next"),el("p","muted","Suggested topics for "+meta(focus).name));learningHead.append(copy,btn("Edit skills","secondary",()=>{inventory.scrollIntoView({block:"start",behavior:"auto"});inventory.querySelector("input")?.focus({preventScroll:true});}));learning.append(learningHead);
+    if(!coverage.total){learning.append(el("p","","A tailored topic list has not been added for this career."));return;}
+    const row=el("div","coverage-row");row.append(el("strong","",coverage.known+" of "+coverage.total+" topics"),el("span","",Math.round(coverage.known/coverage.total*100)+"% marked familiar"));learning.append(row,progressBar(coverage.known,coverage.total,"Familiar starter topics"));
+    learning.append(skillTags(focus.id,true),el("p","learning-note","These unmarked topics are a starting point for practice, not assessed skill gaps or a readiness score."));
+  }
+  renderLearningSummary();main.append(learning);
+  if(focus){
+    const guide=preparation[focus.id],steps=planSteps(focus.id),done=completedSteps(focus.id),plan=el("section","prep-panel roadmap-card custom-roadmap");
+    const heading=el("div","roadmap-heading"),title=el("div");title.append(el("h2","",meta(focus).name+" roadmap"),el("p","","Research first, then build something practical."));heading.append(careerIcon(focus),title);plan.append(heading);
+    const progressText=el("p","roadmap-count",done.size+" of "+steps.length+" steps complete"),track=progressBar(done.size,steps.length,"Roadmap progress");plan.append(progressText,track);
+    function updateStep(row,check,step){
+      check.checked?done.add(step.id):done.delete(step.id);state.progress[focus.id]=[...done];writeLocal("progress",state.progress);
+      progressText.textContent=done.size+" of "+steps.length+" steps complete";track.firstElementChild.style.width=done.size/steps.length*100+"%";track.setAttribute("aria-valuenow",String(done.size));row.classList.toggle("checked",check.checked);
+      overview.querySelector('[data-stat="2"]').textContent=String(items.reduce((sum,c)=>sum+completedSteps(c.id).size,0));
+      selection.querySelectorAll("[data-plan-count]").forEach(node=>{if(node.dataset.planCount===focus.id)node.querySelector("small").textContent=done.size+" / "+steps.length+" steps";});
+    }
+    function renderSteps(group,label){
+      plan.append(el("h3","roadmap-phase",label));
+      group.forEach(step=>{
+        const row=el("label","roadmap-step"+(done.has(step.id)?" checked":"")),check=el("input"),copy=el("span","roadmap-copy");check.type="checkbox";check.checked=done.has(step.id);check.dataset.step=String(step.id);copy.append(el("strong","",step.title));if(step.desc)copy.append(el("small","",step.desc));row.append(check,copy);check.addEventListener("change",()=>updateStep(row,check,step));plan.append(row);
+      });
+    }
+    renderSteps(steps.slice(0,milestones.length),"Research fundamentals");
+    if(guide){
+      const project=el("div","project-box"),mark=el("span","mini-mark");mark.append(icon("code"));const copy=el("div");copy.append(el("span","project-kicker","SUGGESTED PORTFOLIO PROJECT"),el("h3","",guide.project),el("p","",guide.outcome));project.append(mark,copy);plan.append(project);
+      renderSteps(steps.slice(milestones.length),"Build your starter project");
+    }
+    plan.append(link("Read reviewed career profile",profileURL(focus.id),"text-link"));main.append(plan);
+  }
+  layout.append(main,side);root.append(layout);
 }
 const pages={discover:"Discover",explore:"Explore careers",compare:"Compare",prepare:"My roadmap",saved:"Saved careers",profile:"Career profile",about:"About"};
 function renderPage(){
