@@ -2,13 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Career Pathway Explorer</title>
+<meta name="theme-color" content="#173d40">
+<title>Pathways | IT Career Explorer</title>
 <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
 </head>
-<body><main>
-<header><p class="eyebrow">IT CAREER EXPLORATION</p><h1>Find a career that fits your interests.</h1><p>Explore IT pathways, understand the match, and check the original career sources.</p></header>
-<section class="panel" aria-labelledby="search-title"><h2 id="search-title">What do you enjoy doing?</h2>
-<form id="search"><label for="interests">Your interests</label><textarea id="interests" rows="3" maxlength="300" required aria-describedby="privacy" placeholder="Example: troubleshooting networks and working with servers"></textarea><p id="privacy">Use general interests only. Do not enter names, student IDs, contact details or other private information.</p><button id="submit" type="submit">Find pathways</button></form></section>
-<section aria-labelledby="results-title"><h2 id="results-title">Suggested pathways</h2><p id="status" role="status" aria-live="polite" aria-atomic="true">Enter your interests to get started.</p><div id="results"></div></section>
-<footer>Results are starting points for research, not a measure of aptitude or a guarantee of employment.</footer>
-</main></body></html>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#discover" aria-label="Pathways home"><span class="brand-mark" data-icon="compass"></span><span>Pathways<small>CAREER EXPLORER</small></span></a>
+  <div class="nav-group">
+    <p class="nav-label">WORKSPACE</p>
+    <nav aria-label="Main navigation">
+      <a href="#discover" data-page="discover"><span data-icon="compass"></span>Discover</a>
+      <a href="#explore" data-page="explore"><span data-icon="grid"></span>Explore careers</a>
+      <a href="#compare" data-page="compare"><span data-icon="columns"></span>Compare <span id="compare-count" class="nav-count"></span></a>
+      <a href="#prepare" data-page="prepare"><span data-icon="route"></span>My roadmap</a>
+      <a href="#saved" data-page="saved"><span data-icon="bookmark"></span>Saved careers <span id="saved-count" class="nav-count"></span></a>
+    </nav>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="sidebar-note"><span data-icon="shield"></span><div><strong>Research you can trust</strong><small>Reviewed career content with original sources.</small></div></div>
+    <a href="#about" data-page="about" class="about-link"><span data-icon="info"></span>About this project</a>
+    <span class="course-note">NJIT · IS373</span>
+  </div>
+</aside>
+<div class="workspace">
+  <header class="topbar">
+    <button type="button" class="icon-button mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation"><span data-icon="menu"></span></button>
+    <span class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb">Discover</strong></span>
+    <a href="#saved" class="topbar-link"><span data-icon="bookmark"></span><span>My collection</span></a>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="view-discover" class="view" aria-labelledby="discover-title">
+      <div class="page-heading"><div><h1 id="discover-title">Find your direction<span class="accent-dot">.</span></h1><p>Explore IT careers and build a plan for what comes next.</p></div><span class="trust-badge"><span data-icon="shield"></span> Source-backed career insights</span></div>
+      <section class="hero" aria-labelledby="search-title">
+        <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 300 260" fill="none"><circle cx="170" cy="130" r="111"/><circle cx="170" cy="130" r="88"/><circle cx="170" cy="130" r="59"/><circle cx="170" cy="130" r="26"/><path d="M170 8V252M48 130H292M83 43L257 217M83 217L257 43"/><path d="M141 170l18-53 53-27-18 53-53 27Z" fill="currentColor" fill-opacity=".15" stroke-width="2"/><path d="M159 117l35 26M141 170l53-27"/><circle cx="170" cy="19" r="4" fill="currentColor"/><circle cx="281" cy="130" r="4" fill="currentColor"/><circle cx="83" cy="217" r="4" fill="currentColor"/></svg></div>
+        <div class="hero-content"><p class="eyebrow"><span data-icon="spark"></span> PERSONALIZED DISCOVERY</p><h2 id="search-title">What interests you?</h2><p>Find pathways that align with the things you enjoy doing.</p>
+          <form id="search">
+            <label class="sr-only" for="interests">Your interests</label>
+            <div class="search-row"><div class="hero-input"><span data-icon="search"></span><textarea id="interests" rows="1" maxlength="300" required aria-describedby="privacy" placeholder="e.g. fixing computers, coding, analyzing data..."></textarea></div><button id="submit" type="submit" class="primary light">Find pathways <span data-icon="arrow"></span></button></div>
+            <div class="hero-actions"><span>Try:</span><button class="suggestion" type="button" data-query="troubleshooting computers and helping people">Solving problems</button><button class="suggestion" type="button" data-query="building software and coding applications">Building software</button><button class="suggestion" type="button" data-query="analyzing data and finding patterns">Working with data</button></div>
+            <p id="privacy" class="privacy">Use general interests only; don't include personal information.</p>
+          </form>
+          <button class="assessment-link" type="button" id="assessment-open">Not sure where to start? Take our interest guide <span data-icon="arrow"></span></button>
+        </div>
+      </section>
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="section-heading"><h2 id="results-title">Suggested pathways</h2><p id="status" role="status" aria-live="polite" aria-atomic="true">Search your interests to see personalized suggestions.</p></div><div id="results" class="career-grid"></div>
+      </section>
+      <section aria-labelledby="featured-title"><div class="section-heading"><div><h2 id="featured-title">Explore career paths</h2><p>Browse the team's research across IT specializations.</p></div><a class="text-link" href="#explore">View all careers <span data-icon="arrow"></span></a></div><div id="featured" class="career-grid" aria-live="polite"><p class="muted">Loading career directory…</p></div></section>
+      <div class="journey-footer"><span class="mini-mark" data-icon="route"></span><div><strong>Make exploration actionable.</strong><p>Save a career and turn your research into a preparation checklist.</p></div><a href="#prepare" class="secondary">My roadmap <span data-icon="arrow"></span></a></div>
+    </section>
+    <section id="view-explore" class="view" hidden><div class="page-heading"><div><h1>Explore careers<span class="accent-dot">.</span></h1><p>Get to know the roles, skills, and directions within IT.</p></div></div>
+      <div class="filter-bar"><label class="filter-search"><span data-icon="search"></span><input id="catalog-search" type="search" placeholder="Search careers or skills" aria-label="Search careers or skills"></label><label class="filter-select">Category <select id="category"><option value="">All categories</option></select></label><label class="filter-select">Availability <select id="availability"><option value="">All pathways</option><option value="published">Published</option><option value="draft">In review</option></select></label></div>
+      <p class="catalog-status" id="catalog-status" role="status"></p><div id="catalog" class="career-grid"></div>
+    </section>
+    <section id="view-profile" class="view" hidden><div id="profile"></div></section>
+    <section id="view-compare" class="view" hidden><div class="page-heading"><div><h1>Compare careers<span class="accent-dot">.</span></h1><p>Put published pathways side by side to make an informed choice.</p></div></div><div id="compare-view"></div></section>
+    <section id="view-prepare" class="view" hidden><div class="page-heading"><div><h1>My roadmap<span class="accent-dot">.</span></h1><p>Turn career exploration into small, practical next steps.</p></div></div><div id="prepare-view"></div></section>
+    <section id="view-saved" class="view" hidden><div class="page-heading"><div><h1>Saved careers<span class="accent-dot">.</span></h1><p>Keep promising pathways together and return when you're ready.</p></div></div><div id="saved-view" class="career-grid"></div></section>
+    <section id="view-about" class="view" hidden><div class="page-heading"><div><h1>About Pathways<span class="accent-dot">.</span></h1><p>A student-built career content system for undergraduate IT students.</p></div></div>
+      <div class="about-card"><h2>Research, reviewed and searchable</h2><p>Pathways connects reviewed career documents with registered original sources. A lightweight TF-IDF engine retrieves relevant published sections. Results are research suggestions, not a measure of ability or a guarantee of employment.</p><h2>Team contributions</h2><ul><li><strong>Mohamad Hammoudeh:</strong> Source registration, importer, TF-IDF matching API, hosting, SOC and IT Support content.</li><li><strong>Edgar Ojeda:</strong> Student search experience, match explanations, source navigation, Software Developer and Network Administrator content.</li><li><strong>Fangze Wang:</strong> Editorial review and publication workflow, citation checks, Data Analyst and Cloud Engineer content, dashboard enhancement.</li></ul><h2>Publication & privacy</h2><p>Only published career content can be recommended, opened, saved or compared. In-review cards indicate planned coverage without exposing draft content. Saved careers and checklist progress stay in this browser. Search only general interests.</p><a class="text-link" href="https://github.com/edgaroj52218/is373-group-content-system" target="_blank" rel="noopener noreferrer">View project repository <span data-icon="external"></span></a></div>
+    </section>
+    <footer class="main-footer">Pathways · Career recommendations are starting points for research, not a measure of aptitude or a guarantee of employment.</footer>
+  </main>
+</div>
+<dialog id="assessment" aria-labelledby="assessment-title"><div class="dialog-inner"><button type="button" id="assessment-close" class="icon-button close-dialog" aria-label="Close interest guide"><span data-icon="x"></span></button><p class="dialog-kicker">GUIDED DISCOVERY</p><h2 id="assessment-title">Find what interests you</h2><p class="muted">Choose activities you enjoy. We'll search the same reviewed career content, not assess your aptitude.</p><form id="assessment-form"><fieldset><legend>What would you enjoy working on?</legend><div class="assessment-options" id="assessment-options"></div></fieldset><button class="primary" type="submit">Find suggested pathways <span data-icon="arrow"></span></button><p id="assessment-status" role="status" class="muted"></p></form></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
