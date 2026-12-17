@@ -43,3 +43,25 @@ def test_no_match_returns_empty_list(client):
 def test_api_routes_still_win_over_the_page(client):
     assert client.get("/try").status_code == 200
     assert client.get("/health").json() == {"ok": True}
+
+
+def test_catalog_exposes_draft_titles_but_no_draft_content(client):
+    catalog = client.get("/api/catalog").json()
+    assert len(catalog) == 6
+    assert all(set(c) == {"id", "title", "status"} for c in catalog if c["status"] != "published")
+    assert any(c["id"] == "PW-SOFTWARE" for c in catalog)
+    assert any(c["id"] == "PW-NETWORK" for c in catalog)
+
+
+def test_profile_only_returns_published_content(client):
+    profile = client.get("/api/pathways/PW-SUPPORT")
+    assert profile.status_code == 200
+    content = profile.json()
+    assert content["reviewer"] and content["sections"]
+    assert all(s["kind"] == "judgment" or s["sources"] for s in content["sections"])
+    assert client.get("/api/pathways/PW-DATA").status_code == 404
+    assert client.get("/api/pathways/not-a-career").status_code == 404
+
+
+def test_incidental_walking_query_does_not_match(client):
+    assert client.get("/api/match", params={"q": "walking"}).json()["matches"] == []
