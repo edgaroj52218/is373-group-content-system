@@ -61,7 +61,7 @@ function listState(kind) {
   const v=readLocal(kind,[]);
   return Array.isArray(v) ? [...new Set(v.filter(x=>typeof x==="string"))] : [];
 }
-const state={catalog:[],loaded:false,error:false,saved:listState("saved"),compare:listState("compare").slice(0,3),progress:readLocal("progress",{}),skills:listState("skills"),focus:readLocal("focus",null),details:new Map(),page:"discover",version:0};
+const state={catalog:[],loaded:false,error:false,saved:listState("saved"),compare:listState("compare").slice(0,3),progress:readLocal("progress",{}),skills:listState("skills"),levels:readLocal("skillLevels",null),deliverables:readLocal("deliverables",{}),portfolio:readLocal("portfolio",{}),focus:readLocal("focus",null),details:new Map(),page:"discover",version:0};
 if(!state.progress || typeof state.progress!=="object" || Array.isArray(state.progress))state.progress={};
 const identity={
   "PW-SOFTWARE":{name:"Software Developer",category:"Development",icon:"code",fg:"#4b75b4",bg:"#e7eef9",order:0},
@@ -132,12 +132,96 @@ const preparation={
     steps:[["Sketch a network topology","Diagram a few fictional devices, their connections and addresses."],["Configure an isolated practice network","Use a simulator or your own local lab to set up the devices."],["Test connectivity and access","Check local connectivity and practice diagnosing an intentionally introduced lab issue."],["Write an operations guide","Record configurations, test results and how to restore the lab to working order."]]
   }
 };
+// Learning resources are supplementary instruction, not published employment evidence.
+// URLs checked against their providers' own pages (December 17, 2026).
+const resources={
+  programming:["Harvard CS50P","Introductory programming course","https://cs50.harvard.edu/python/","Write a tiny program that accepts input and produces a result."],
+  git:["Pro Git","Version-control book","https://git-scm.com/book/en/v2","Create a local repository, commit a change, and examine its history."],
+  debugging:["VS Code debugging","Practical documentation","https://code.visualstudio.com/docs/debugtest/debugging","Reproduce a small bug, inspect a variable, and record the fix."],
+  testing:["Python unittest","Testing reference","https://docs.python.org/3/library/unittest.html","Write one test for an expected result and one for an edge case."],
+  web:["MDN Learn Web Development","Guided web lessons","https://developer.mozilla.org/en-US/docs/Learn_web_development","Build a small accessible page with HTML and CSS."],
+  documentation:["Google Technical Writing","Writing lessons","https://developers.google.com/tech-writing","Write clear setup instructions and ask someone to follow them."],
+  networking:["Microsoft Learn","Computer networking fundamentals","https://learn.microsoft.com/en-us/training/modules/network-fundamentals/","Diagram a small network and identify how its devices communicate."],
+  linux:["Ubuntu command line tutorial","Hands-on introductory guide","https://ubuntu.com/tutorials/command-line-for-beginners","Practice navigating directories and inspecting files in a test environment."],
+  dns:["Cloudflare Learning Center","DNS explanation","https://www.cloudflare.com/learning/dns/what-is-dns/","Use a DNS lookup tool to inspect a public domain and explain the result."],
+  permissions:["Microsoft Learn access control","Access management reference","https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/access-control","In your own lab, explain which fictional users should have access to each file."],
+  containers:["Docker Learn","Container learning path","https://docs.docker.com/learn/paths/get-started-with-docker-containers/","Run a sample container locally and document how to stop it."],
+  monitoring:["Microsoft Process Explorer","System monitoring tool documentation","https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer","Observe process resource use in your own machine or virtual lab."],
+  security:["Microsoft Learn","Cybersecurity concepts and defensive mitigations","https://learn.microsoft.com/en-us/training/modules/describe-basic-cybersecurity-threats-attacks-mitigations/","Describe a fictional security risk and propose a defensive safeguard."],
+  logs:["systemd journalctl","Linux logging reference","https://www.freedesktop.org/software/systemd/man/latest/journalctl.html","Inspect only your own lab logs; identify a routine event and explain its context."],
+  communication:["Google Technical Writing","Clear explanations for a technical audience","https://developers.google.com/tech-writing","Rewrite a technical instruction in plain language for a novice user."],
+  troubleshooting:["Google SRE","Systematic troubleshooting guide","https://sre.google/sre-book/effective-troubleshooting/","Document symptoms, a hypothesis, a safe lab check, and the result."],
+  hardware:["LearnFree Computer Basics","Computer hardware lessons","https://www.learnfree.org/series/computer-basics","Label the main components of a computer and explain one function of each."],
+  spreadsheets:["Google Sheets Learning Center","Spreadsheet training","https://support.google.com/a/users/answer/9282959?hl=en","Practice a formula, sort a table, and check the output."],
+  sql:["PostgreSQL SQL tutorial","SQL language lessons","https://www.postgresql.org/docs/current/tutorial-sql.html","Query a sample database and group results to answer one question."],
+  cleaning:["pandas introductory tutorials","Data handling practice","https://pandas.pydata.org/docs/getting_started/intro_tutorials/","Identify missing or duplicate values in a small public dataset."],
+  statistics:["OpenStax Introductory Statistics","Descriptive statistics textbook","https://openstax.org/books/introductory-statistics-2e/pages/2-introduction","Summarize a sample with a mean, median and measure of spread."],
+  visualization:["Datawrapper documentation","Chart-building guidance","https://www.datawrapper.de/docs/category/getting-started","Create one readable chart and explain what question it answers."]
+};
+const careerExperience={
+  "PW-SOFTWARE":{
+    day:[["Understand a request","Clarify what a student needs from a feature and define a small change."],["Build a solution","Create or revise a component and keep track of changes."],["Test and review","Check behavior, investigate a bug and discuss a possible improvement."],["Document the result","Explain the change and how others can run or maintain it."]],
+    deliverables:["Working small application","Version history","At least one repeatable feature test","README with setup instructions and design decisions"],
+    reflection:{build:"Designing a small feature is a way to explore your interest in creating new things.",code:"Try a small programming exercise and see whether debugging also appeals to you.",creative:"Sketch a feature and consider how a user would interact with it.",maintain:"Maintaining an existing feature is another useful software development exercise."}
+  },
+  "PW-SOC":{
+    day:[["Review security events","Look through fictional alerts and decide what needs more investigation."],["Investigate an issue","Inspect authorized sample logs to distinguish evidence from assumptions."],["Explain the findings","Write an incident summary and communicate what remains uncertain."],["Suggest improvements","Discuss defensive changes and follow-up checks."]],
+    deliverables:["Synthetic or authorized sample logs","An evidence-based event timeline","Incident report with uncertainty noted","Suggested defensive follow-up actions"],
+    reflection:{investigate:"A fictional alert investigation gives you a chance to explore analytical problem-solving.",maintain:"Consider how reviewing alerts and improving monitoring fits your interest in maintaining systems.",people:"Practice explaining a fictional incident to a nontechnical reader.",systems:"Explore how network and system logs relate to each other."}
+  },
+  "PW-DATA":{
+    day:[["Clarify a question","Define what a small public dataset can help you understand."],["Prepare the data","Check quality, handle duplicates and document assumptions."],["Find a pattern","Summarize data and choose a visualization."],["Share findings","Explain what the analysis does and does not support."]],
+    deliverables:["Public dataset and source reference","Cleaned dataset with documented changes","Chart and reproducible analysis","Short findings report with limitations"],
+    reflection:{math:"Explore your interest in quantitative reasoning with a small descriptive analysis.",creative:"Try designing a chart that makes a finding easier to understand.",investigate:"Investigate why a pattern appears in a public dataset.",code:"Try querying or cleaning a dataset with code to explore this interest."}
+  },
+  "PW-CLOUD":{
+    day:[["Review a service design","Sketch how a local application connects to a client."],["Plan a change","Identify the components and connections involved in a deployment."],["Test connectivity","Check a local service, observe a simulated failure and trace the cause."],["Document the setup","Prepare a diagram and repeatable startup instructions."]],
+    deliverables:["Local service with reproducible setup","Simple container or service configuration","Network or request-flow diagram","Connectivity checks and troubleshooting notes"],
+    reflection:{systems:"Explore your interest in interconnected systems with a local deployment diagram.",maintain:"Practice tracing a simulated failure to see if reliability work interests you.",build:"Try packaging a local service and documenting its setup.",investigate:"Trace a request that fails in an isolated lab."}
+  },
+  "PW-SUPPORT":{
+    day:[["Understand the issue","Ask a user questions about a fictional computer problem."],["Diagnose and test","Reproduce a harmless issue and check likely causes."],["Guide the user","Explain a resolution in plain language or identify when escalation is appropriate."],["Document the case","Record the symptoms, checks and solution for future reference."]],
+    deliverables:["Three fictional support tickets","Diagnosis notes for each issue","Clear step-by-step user instructions","Escalation notes and organized knowledge base"],
+    reflection:{people:"Practicing a clear explanation to a novice connects directly to your interest in helping people.",maintain:"Try documenting resolutions to recurring technical problems.",investigate:"Practice identifying the cause of a simulated hardware or software problem.",practical:"Try a hands-on diagnosis in your own lab or a fictional support case."}
+  },
+  "PW-NETWORK":{
+    day:[["Review system health","Inspect a simulated network's connectivity and note abnormalities."],["Make a planned change","Configure a device or access rule in an isolated lab."],["Check the outcome","Test connectivity and diagnose an intentionally introduced lab issue."],["Update records","Document configurations, tests and recovery instructions."]],
+    deliverables:["Labeled topology diagram","Simulator project or lab configuration notes","Connectivity and access test results","Troubleshooting and recovery guide"],
+    reflection:{systems:"A small simulated network can help you explore your interest in system connectivity.",maintain:"Check how you feel about maintaining reliable connections and access.",investigate:"Try diagnosing an isolated connectivity issue.",practical:"Design and test a small network in a simulator."}
+  }
+};
+const preferenceQuestions=[
+  ["Who or what do you enjoy working with?",[["people","Helping people directly"],["systems","Understanding technical systems"]]],
+  ["Which kind of work appeals to you?",[["build","Creating new features or solutions"],["maintain","Keeping existing systems working"]]],
+  ["How do you feel about programming?",[["code","I enjoy writing code"],["less-code","I'd like to explore less code-heavy activities"]]],
+  ["What types of activities do you prefer?",[["math","Quantitative analysis"],["practical","Hands-on practical work"]]],
+  ["How do you like to solve problems?",[["creative","Designing and creating"],["investigate","Investigating and analyzing"]]]
+];
+const levelNames=["Not started","Learning","Familiar","Practiced"];
+
 const skillGroups=[
   ["Development",["programming","git","debugging","testing","web"]],
   ["Systems & networks",["networking","linux","dns","permissions","containers","monitoring","hardware"]],
   ["Security & operations",["security","logs","troubleshooting","communication","documentation"]],
   ["Data & analytics",["spreadsheets","sql","cleaning","statistics","visualization"]]
 ];
+function record(value){return value!==null&&typeof value==="object"&&!Array.isArray(value);}
+function normalizeLevels(value){
+  const clean={};
+  if(record(value))for(const k of Object.keys(skillLabels))if(Number.isInteger(value[k])&&value[k]>=0&&value[k]<=3)clean[k]=value[k];
+  return clean;
+}
+// Legacy "familiar" selections become level 2, never level 3.
+state.levels=record(state.levels)?normalizeLevels(state.levels):Object.fromEntries(state.skills.filter(k=>Object.hasOwn(skillLabels,k)).map(k=>[k,2]));
+state.skills=Object.keys(state.levels).filter(k=>state.levels[k]>=2);
+if(!record(state.deliverables))state.deliverables={};
+if(!record(state.portfolio))state.portfolio={};
+function levelOf(k){return state.levels[k]||0;}
+function saveLevels(){
+  state.skills=Object.keys(state.levels).filter(k=>state.levels[k]>=2);
+  const levelsSaved=writeLocal("skillLevels",state.levels),legacySaved=writeLocal("skills",state.skills);
+  return levelsSaved&&legacySaved;
+}
 const meta = item => identity[item.id]||{name:item.title,category:"IT Careers",icon:"compass",fg:"#367d64",bg:"#e3f3e9",order:99};
 const published = () => state.catalog.filter(c=>c.status==="published");
 const itemFor = id => state.catalog.find(c=>c.id===id);
@@ -217,14 +301,25 @@ function comparisonRemove(c,compact=false){
   },"x");
   remove.title=label;remove.setAttribute("aria-label",label);return remove;
 }
-function card(c,match=null,comparisonView=false){
+let pendingPreferences=null;
+function preferenceNotes(id,choices){
+  const guide=careerExperience[id];if(!guide||!choices?.length)return null;
+  const section=el("div","preference-notes");
+  section.append(el("h4","","Explore your preferences"));
+  const matched=choices.map(k=>guide.reflection[k]).filter(Boolean);
+  const prompts=matched.length?matched.slice(0,2):["Compare the reviewed work activities with your preferences; a search match alone cannot establish personal suitability."];
+  if(choices.includes("less-code"))prompts.push("Ask how much coding is involved in a specific role; the title alone does not tell you.");
+  prompts.slice(0,3).forEach(p=>section.append(el("p","",p)));
+  return section;
+}
+function card(c,match=null,comparisonView=false,preferences=null){
   const m=meta(c),available=c.status==="published",node=el(match?"article":"div","career-card"+(!available?" pending":"")+(match?" result-card":""));
   node.style.setProperty("--career-color",m.fg);
   const top=el("div","card-top");top.append(careerIcon(c),el("span","category-name",m.category));
   if(available&&c.id)top.append(actionButton(c,"saved"));
   const title=el("h3","",match?match.title:m.name);
   node.append(top,title);
-  if(match){node.append(el("p","reason","Why it fits: "+match.reason));node.append(sourceList(match.sources));}
+  if(match){node.append(el("p","reason","Why it fits: "+match.reason));node.append(sourceList(match.sources));const notes=preferenceNotes(c.id,preferences);if(notes)node.append(notes);}
   else if(available)node.append(el("p","summary",clean(c.summary)||"Explore reviewed responsibilities, skills, education and sources."));
   else node.append(el("p","","Career research is awaiting independent review."));
   const bottom=el("div","card-bottom");
@@ -233,22 +328,23 @@ function card(c,match=null,comparisonView=false){
   else {const mark=el("span","pending-status","In review");mark.prepend(icon("clock"));bottom.append(mark);}
   node.append(bottom);return node;
 }
-function render(matches){
+function render(matches,preferences=null){
   for(const match of matches){
     const found=match.id?itemFor(match.id):published().find(c=>c.title===match.title);
     const c=found?.status==="published"?found:{id:null,title:match.title,status:"published"};
-    results.append(card(c,match));
+    results.append(card(c,match,false,preferences));
   }
 }
 form.addEventListener("submit",async event=>{
   event.preventDefault();if(submit.disabled)return;
-  const query=input.value.trim();results.replaceChildren();
+  const preferences=pendingPreferences;pendingPreferences=null;const query=input.value.trim();results.replaceChildren();
   if(!query){status.textContent="Enter at least one interest before searching.";input.focus();return;}
   submit.disabled=true;status.textContent="Searching pathways…";
   try{
     const matches=normalize(await request("/api/match?"+new URLSearchParams({q:query})));
-    render(matches);
-    status.textContent=matches.length?matches.length+" suggested "+(matches.length===1?"pathway.":"pathways."):"No matching pathways found. Try different interests or browse careers.";
+    render(matches,preferences);
+    status.textContent=matches.length?matches.length+" suggested "+(matches.length===1?"pathway.":"pathways.") :"No matching pathways found. Try different interests or browse careers.";
+    if(matches.length&&preferences?.length)status.textContent+=" Preference reflections are learning prompts, not fit scores.";
   }catch{status.textContent="Search is unavailable or the response could not be verified. Please try again later.";}
   finally{submit.disabled=false;}
 });
@@ -289,7 +385,7 @@ async function getDetail(id){
   state.details.set(id,d);return d;
 }
 function skillsFor(id){
-  return (preparation[id]?.skills||[]).map(key=>({key,label:skillLabels[key],known:state.skills.includes(key)}));
+  return (preparation[id]?.skills||[]).map(key=>({key,label:skillLabels[key],level:levelOf(key),known:levelOf(key)>=2}));
 }
 function skillCoverage(id){
   const skills=skillsFor(id);return {known:skills.filter(s=>s.known).length,total:skills.length};
@@ -298,11 +394,36 @@ function skillTags(id,onlyMissing=false){
   const tags=el("div","learning-tags");
   for(const s of skillsFor(id).filter(s=>!onlyMissing||!s.known)){
     const chip=el("span","learning-tag"+(s.known?" known":""),s.label);
-    if(s.known){chip.prepend(icon("check"));chip.title="Marked familiar in your skills inventory";}
+    if(s.known){chip.prepend(icon("check"));chip.title=levelNames[s.level]+" in your skills inventory";}
     tags.append(chip);
   }
   if(!tags.children.length)tags.append(el("span","muted",onlyMissing?"No unmarked topics in this starter list.":"No starter topics have been added yet."));
   return tags;
+}
+function externalLearningLink(label,url){
+  const a=link(label,url,"text-link","external");a.target="_blank";a.rel="noopener noreferrer";return a;
+}
+function relatedResources(id){
+  const list=el("div","learning-resource-list");
+  const skills=skillsFor(id).sort((a,b)=>a.level-b.level);
+  for(const skill of skills){
+    const r=resources[skill.key],row=el("div","learning-resource"),head=el("div","resource-head"),tag=el("span","level-label level-"+skill.level,levelNames[skill.level]);
+    head.append(el("strong","",skill.label),tag);row.append(head);
+    if(r){
+      const action=skill.level===0?"Start with the guide, then try the activity.":skill.level===1?"Use the reference as you practice.":skill.level===2?"Try the activity without step-by-step instructions.":"Use the skill in your starter project or explain it to someone else.";
+      const activity=skill.level===3?" As a refresher: "+r[3]:" "+r[3];
+      row.append(externalLearningLink(r[0],r[2]),el("span","resource-kind",r[1]),el("p","resource-action",action+activity));
+    }
+    list.append(row);
+  }
+  return list;
+}
+function workdaySection(id){
+  const guide=careerExperience[id];if(!guide)return null;
+  const panel=el("section","profile-section workday-section");
+  panel.append(el("h2","","What a workday might look like"),el("p","muted","Illustrative activities based on the published role description, not a fixed schedule or a reviewed factual account."));
+  const list=el("ol","workday-list");
+  guide.day.forEach(([title,desc])=>{const item=el("li"),content=el("div");content.append(el("strong","",title),el("p","",desc));item.append(content);list.append(item);});panel.append(list);return panel;
 }
 function startPlan(id){
   if(!isPublished(id))return;
@@ -328,7 +449,7 @@ async function renderProfile(id,version){
     const actions=el("div","profile-actions");actions.append(actionButton(c,"saved"),actionButton(c,"compare"),link("Compare careers","#compare","secondary","columns"),btn("Start learning plan","primary",()=>startPlan(id),"route"));heading.append(actions);
     header.append(careerIcon(c),heading);root.append(header);
     const grid=el("div","profile-grid"),left=el("div"),right=el("div");
-    d.sections.forEach(s=>left.append(profileSection(s)));
+    d.sections.forEach((s,i)=>{left.append(profileSection(s));if(i===0){const day=workdaySection(id);if(day)left.append(day);}});
     const sources=el("section","profile-section");sources.append(el("h2","","Original sources"),el("p","","Open the underlying occupational information to verify claims. Related occupations may not exactly match a career title."));
     sources.append(sourceList(d.sections.flatMap(s=>s.sources)));right.append(sources);
     const next=el("section","profile-section learning-preview"),guide=preparation[id];
@@ -338,6 +459,7 @@ async function renderProfile(id,version){
       next.append(el("h3","","Starter learning topics"),el("p","",coverage.known+" of "+coverage.total+" topics marked familiar"),skillTags(id),el("h3","","Starter project"),el("p","project-title",guide.project),el("p","",guide.outcome));
     }
     next.append(btn("Open my learning plan","primary",()=>startPlan(id),"arrow"));right.prepend(next);
+    if(guide){const learning=el("section","profile-section resource-panel"),expand=el("details");learning.append(el("h2","","Learning resources"),el("p","muted","Supplemental tutorials and references, separate from occupational citations."));expand.append(el("summary","","View resources for all "+guide.skills.length+" topics"),relatedResources(id));learning.append(expand);right.insertBefore(learning,sources);}
     grid.append(left,right);root.append(grid);
   }catch{if(version===state.version)root.append(empty("Could not open the career profile","Try again from the directory.","Explore careers","#explore"));}
 }
@@ -415,6 +537,83 @@ function progressBar(value,total,label){
   track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(total||1));track.setAttribute("aria-valuenow",String(value));
   bar.style.width=(total?value/total*100:0)+"%";track.append(bar);return track;
 }
+function safePortfolioURL(value){
+  if(typeof value!=="string"||value.length>500)return "";
+  try{const u=new URL(value.trim());return u.protocol==="https:"&&!u.username&&!u.password&&u.hostname?u.href:"";}catch{return "";}
+}
+function doneDeliverables(id){
+  const count=careerExperience[id]?.deliverables.length||0,raw=Array.isArray(state.deliverables[id])?state.deliverables[id]:[];
+  return new Set(raw.filter(n=>Number.isInteger(n)&&n>=0&&n<count));
+}
+function portfolioPanel(id){
+  const guide=careerExperience[id],panel=el("div","project-deliverables");
+  if(!guide)return panel;
+  const done=doneDeliverables(id),header=el("div","deliverable-heading"),summary=el("span","muted",done.size+" of "+guide.deliverables.length+" complete");
+  header.append(el("h3","","Project deliverables"),summary);panel.append(header);
+  guide.deliverables.forEach((label,i)=>{
+    const row=el("label","deliverable-option"),check=el("input");check.type="checkbox";check.checked=done.has(i);check.dataset.deliverable=String(i);
+    row.append(check,el("span","",label));panel.append(row);
+    check.addEventListener("change",()=>{check.checked?done.add(i):done.delete(i);state.deliverables[id]=[...done];writeLocal("deliverables",state.deliverables);summary.textContent=done.size+" of "+guide.deliverables.length+" complete";});
+  });
+  const repo=el("div","portfolio-field"),label=el("label","","Project link (optional)"),input=el("input"),status=el("p","portfolio-status"),actions=el("div","portfolio-actions"),open=el("div","portfolio-open");
+  input.type="url";input.id="project-link";input.maxLength=500;input.placeholder="https://github.com/you/project";input.value=safePortfolioURL(state.portfolio[id]);label.htmlFor=input.id;status.setAttribute("role","status");
+  function refreshLink(){
+    const url=safePortfolioURL(state.portfolio[id]);open.replaceChildren();
+    if(url)open.append(externalLearningLink("Open saved project",url),btn("Remove link","compare-remove-labeled",()=>{delete state.portfolio[id];writeLocal("portfolio",state.portfolio);input.value="";refreshLink();status.textContent="Project link removed.";},"x"));
+  }
+  const save=btn("Save link","secondary",()=>{
+    const url=safePortfolioURL(input.value);
+    if(!url){status.textContent="Enter a valid HTTPS project URL, without embedded credentials.";input.focus();return;}
+    state.portfolio[id]=url;writeLocal("portfolio",state.portfolio);input.value=url;refreshLink();status.textContent="Project link saved in this browser.";
+  });actions.append(input,save);repo.append(label,actions,el("p","learning-note","Use a public project link only. Don't include access tokens or private documents."),status,open);refreshLink();panel.append(repo);return panel;
+}
+const PLAN_FORMAT="pathways-learning-plan";
+function planSnapshot(){
+  const ids=published().map(c=>c.id),progress={},deliverables={},portfolio={};
+  for(const id of ids){
+    progress[id]=[...completedSteps(id)];deliverables[id]=[...doneDeliverables(id)];
+    const url=safePortfolioURL(state.portfolio[id]);if(url)portfolio[id]=url;
+  }
+  return {format:PLAN_FORMAT,version:1,saved:state.saved.filter(isPublished),compare:state.compare.filter(isPublished).slice(0,3),focus:isPublished(state.focus)?state.focus:null,levels:normalizeLevels(state.levels),progress,deliverables,portfolio};
+}
+function downloadPlan(){
+  const blob=new Blob([JSON.stringify(planSnapshot(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");
+  a.href=url;a.download="pathways-learning-plan.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify("Learning plan exported");
+}
+function mergePlan(data){
+  if(!record(data)||data.format!==PLAN_FORMAT||data.version!==1||!Array.isArray(data.saved)||!Array.isArray(data.compare)||!record(data.levels)||!record(data.progress)||!record(data.deliverables)||!record(data.portfolio))throw new Error("This file is not a supported Pathways learning plan.");
+  const union=(a,b)=>[...new Set([...a,...b])];
+  const ids=published().map(c=>c.id),known=new Set(ids);
+  const validIds=list=>list.filter(x=>typeof x==="string"&&known.has(x));
+  const nextSaved=union(state.saved,validIds(data.saved)),nextCompare=union(validIds(state.compare),validIds(data.compare)).slice(0,3);
+  const levels={...normalizeLevels(data.levels),...normalizeLevels(state.levels)},progress={...state.progress},deliverables={...state.deliverables},portfolio={...state.portfolio};
+  for(const id of ids){
+    const validSteps=new Set(planSteps(id).map(s=>s.id)),validArtifacts=careerExperience[id]?.deliverables.length||0;
+    const importedSteps=Array.isArray(data.progress[id])?data.progress[id].filter(x=>validSteps.has(x)):[];
+    const importedArtifacts=Array.isArray(data.deliverables[id])?data.deliverables[id].filter(x=>Number.isInteger(x)&&x>=0&&x<validArtifacts):[];
+    progress[id]=union([...completedSteps(id)],importedSteps);deliverables[id]=union([...doneDeliverables(id)],importedArtifacts);
+    const url=safePortfolioURL(state.portfolio[id])||safePortfolioURL(data.portfolio[id]);if(url)portfolio[id]=url;
+  }
+  state.saved=nextSaved;state.compare=nextCompare;state.levels=levels;state.progress=progress;state.deliverables=deliverables;state.portfolio=portfolio;
+  const visibleSaved=validIds(nextSaved);
+  state.focus=visibleSaved.includes(state.focus)?state.focus:visibleSaved.includes(data.focus)?data.focus:visibleSaved[0]||null;
+  let persisted=saveLevels();for(const key of ["saved","compare","progress","deliverables","portfolio","focus"])if(!writeLocal(key,state[key]))persisted=false;
+  refreshActions();renderPrepare();notify(persisted?"Learning plan merged into this browser":"Plan merged for this session; browser storage is unavailable.");
+}
+function portabilityPanel(){
+  const panel=el("section","prep-panel portability-panel"),header=el("div","prep-panel-heading"),row=el("div","portability-actions"),file=el("input"),status=el("p","import-status");
+  header.append(el("h2","","Keep a copy of your plan"),el("p","","Export a backup, merge a previous plan into this browser, or print the selected roadmap."));
+  file.type="file";file.accept=".json,application/json";file.hidden=true;file.setAttribute("aria-label","Import Pathways learning plan");status.setAttribute("role","status");
+  const load=btn("Import","secondary",()=>file.click(),"plus"),print=btn("Print roadmap","secondary",()=>window.print(),"book");
+  print.disabled=!state.saved.some(isPublished);row.append(btn("Export","secondary",downloadPlan,"external"),load,print);
+  file.addEventListener("change",async()=>{
+    const chosen=file.files?.[0];if(!chosen)return;load.disabled=true;
+    try{if(chosen.size>100000)throw new Error("Choose a Pathways JSON file smaller than 100 KB.");mergePlan(JSON.parse(await chosen.text()));}
+    catch(e){status.textContent=e instanceof SyntaxError?"That file is not valid JSON.":e.message||"Could not import the plan.";}
+    finally{file.value="";load.disabled=false;}
+  });
+  panel.append(header,row,file,status,el("p","learning-note","Imports merge saved careers and completed items. Existing skill levels and valid project links take priority. Files are processed locally; nothing is uploaded."));return panel;
+}
 function renderPrepare(){
   const root=$("#prepare-view");root.replaceChildren();
   if(!state.loaded){root.append(el("p","muted","Loading your roadmap…"));return;}
@@ -431,20 +630,20 @@ function renderPrepare(){
   stats.forEach(([ico,value,label],i)=>{const tile=el("div","prep-stat"),mark=el("span","mini-mark"),info=el("div"),number=el("strong","prep-number",value);mark.append(icon(ico));number.dataset.stat=String(i);info.append(number,el("span","",label));tile.append(mark,info);overview.append(tile);});root.append(overview);
   const layout=el("div","prep-layout"),main=el("div","prep-main"),side=el("div","prep-side");
   const inventory=el("section","prep-panel inventory-panel"),inventoryHeading=el("div","prep-panel-heading");
-  inventoryHeading.append(el("h2","","My skills inventory"),el("p","","Mark topics you feel familiar with. You can update them anytime."));inventory.append(inventoryHeading);
+  inventoryHeading.append(el("h2","","My skills inventory"),el("p","","Choose your experience with each topic. Familiar means you understand the basics; practiced means you have applied them."));inventory.append(inventoryHeading);
   const skillBox=el("div","inventory-groups");
   for(const [label,keys] of skillGroups){
     const group=el("fieldset","inventory-group"),legend=el("legend","",label),list=el("div","inventory-options");group.append(legend);
     keys.forEach(key=>{
-      const row=el("label","skill-option"),check=el("input");check.type="checkbox";check.checked=state.skills.includes(key);check.value=key;
-      row.append(check,el("span","",skillLabels[key]));list.append(row);
-      check.addEventListener("change",()=>{
-        state.skills=check.checked?[...new Set([...state.skills,key])]:state.skills.filter(k=>k!==key);
-        writeLocal("skills",state.skills);overview.querySelector('[data-stat="1"]').textContent=String(inventoryCount());renderLearningSummary();
+      const row=el("label","skill-option skill-level-option"),select=el("select");select.dataset.skill=key;select.append(...levelNames.map((label,i)=>new Option(label,String(i))));select.value=String(levelOf(key));select.dataset.level=select.value;
+      row.append(el("span","",skillLabels[key]),select);list.append(row);
+      select.addEventListener("change",()=>{
+        state.levels[key]=Number(select.value);select.dataset.level=select.value;saveLevels();
+        overview.querySelector('[data-stat="1"]').textContent=String(inventoryCount());renderLearningSummary();
       });
     });group.append(list);skillBox.append(group);
   }
-  inventory.append(skillBox);side.append(inventory);
+  inventory.append(skillBox);side.append(portabilityPanel(),inventory);
   const selection=el("section","prep-panel plan-picker"),selectHead=el("div","prep-panel-heading");selectHead.append(el("h2","","Your saved pathways"),el("p","","Choose a career to see its specific plan."));selection.append(selectHead);
   if(items.length){
     const choice=el("select");choice.setAttribute("aria-label","Select roadmap career");choice.append(...items.map(c=>new Option(meta(c).name,c.id)));choice.value=focus.id;
@@ -458,12 +657,12 @@ function renderPrepare(){
   const learning=el("section","prep-panel learning-summary");
   function renderLearningSummary(){
     learning.replaceChildren();
-    if(!focus){learning.append(el("h2","","Discover what to learn next"),el("p","muted","Your marked topics will be compared with a saved career’s suggested practice topics."));return;}
+    if(!focus){learning.append(el("h2","","Discover what to learn next"),el("p","muted","Your experience levels will be compared with a saved career’s suggested practice topics."));return;}
     const coverage=skillCoverage(focus.id);
-    const learningHead=el("div","learning-head"),copy=el("div");copy.append(el("h2","","What to learn next"),el("p","muted","Suggested topics for "+meta(focus).name));learningHead.append(copy,btn("Edit skills","secondary",()=>{inventory.scrollIntoView({block:"start",behavior:"auto"});inventory.querySelector("input")?.focus({preventScroll:true});}));learning.append(learningHead);
+    const learningHead=el("div","learning-head"),copy=el("div");copy.append(el("h2","","What to learn next"),el("p","muted","Suggested topics for "+meta(focus).name));learningHead.append(copy,btn("Edit skills","secondary",()=>{inventory.scrollIntoView({block:"start",behavior:"auto"});inventory.querySelector("select")?.focus({preventScroll:true});}));learning.append(learningHead);
     if(!coverage.total){learning.append(el("p","","A tailored topic list has not been added for this career."));return;}
     const row=el("div","coverage-row");row.append(el("strong","",coverage.known+" of "+coverage.total+" topics"),el("span","",Math.round(coverage.known/coverage.total*100)+"% marked familiar"));learning.append(row,progressBar(coverage.known,coverage.total,"Familiar starter topics"));
-    learning.append(skillTags(focus.id,true),el("p","learning-note","These unmarked topics are a starting point for practice, not assessed skill gaps or a readiness score."));
+    learning.append(el("p","learning-note","Topics are ordered by your self-reported experience. These are learning suggestions, not a job readiness score."),relatedResources(focus.id));
   }
   renderLearningSummary();main.append(learning);
   if(focus){
@@ -485,7 +684,7 @@ function renderPrepare(){
     renderSteps(steps.slice(0,milestones.length),"Research fundamentals");
     if(guide){
       const project=el("div","project-box"),mark=el("span","mini-mark");mark.append(icon("code"));const copy=el("div");copy.append(el("span","project-kicker","SUGGESTED PORTFOLIO PROJECT"),el("h3","",guide.project),el("p","",guide.outcome));project.append(mark,copy);plan.append(project);
-      renderSteps(steps.slice(milestones.length),"Build your starter project");
+      renderSteps(steps.slice(milestones.length),"Build your starter project");plan.append(portfolioPanel(focus.id));
     }
     plan.append(link("Read reviewed career profile",profileURL(focus.id),"text-link"));main.append(plan);
   }
@@ -519,11 +718,18 @@ const activities=[
   ["Solving network connectivity issues","network troubleshooting routers connectivity"]
 ];
 activities.forEach(([label,value])=>{const l=el("label"),check=el("input");check.type="checkbox";check.value=value;l.append(check,el("span","",label));$("#assessment-options").append(l);});
+preferenceQuestions.forEach(([label,options],i)=>{
+  const row=el("label","preference-question"),select=el("select");
+  select.name="preference-"+i;select.append(new Option("No preference / unsure",""),...options.map(([value,name])=>new Option(name,value)));
+  row.append(el("span","",label),select);$("#preference-options").append(row);
+});
 $("#assessment-open").addEventListener("click",()=>$("#assessment").showModal());
 $("#assessment-close").addEventListener("click",()=>$("#assessment").close());
 $("#assessment-form").addEventListener("submit",e=>{
   e.preventDefault();const choices=[...$("#assessment-options").querySelectorAll("input:checked")].map(x=>x.value);
   if(!choices.length){$("#assessment-status").textContent="Choose at least one activity.";return;}
+  if(submit.disabled){$("#assessment-status").textContent="Please wait for the current search to finish.";return;}
+  pendingPreferences=[...$("#preference-options").querySelectorAll("select")].map(s=>s.value).filter(Boolean);
   $("#assessment-status").textContent="";$("#assessment").close();input.value=choices.join(" ").slice(0,300);form.requestSubmit();
 });
 initializeIcons();renderPage();loadCatalog();
