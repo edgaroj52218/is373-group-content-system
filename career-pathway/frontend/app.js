@@ -209,7 +209,15 @@ function empty(title,desc,cta,href,ico="compass"){
   const node=el("div","empty-card"),mark=el("span","career-icon");mark.append(icon(ico));
   node.append(mark,el("h3","",title),el("p","",desc));if(cta)node.append(link(cta,href,"secondary"));return node;
 }
-function card(c,match=null){
+function comparisonRemove(c,compact=false){
+  const label="Remove "+meta(c).name+" from comparison";
+  const remove=btn(compact?"":"Remove",compact?"icon-button compare-remove":"compare-remove-labeled",()=>{
+    toggle(c.id,"compare");
+    $("#compare-view select")?.focus();
+  },"x");
+  remove.title=label;remove.setAttribute("aria-label",label);return remove;
+}
+function card(c,match=null,comparisonView=false){
   const m=meta(c),available=c.status==="published",node=el(match?"article":"div","career-card"+(!available?" pending":"")+(match?" result-card":""));
   node.style.setProperty("--career-color",m.fg);
   const top=el("div","card-top");top.append(careerIcon(c),el("span","category-name",m.category));
@@ -220,7 +228,7 @@ function card(c,match=null){
   else if(available)node.append(el("p","summary",clean(c.summary)||"Explore reviewed responsibilities, skills, education and sources."));
   else node.append(el("p","","Career research is awaiting independent review."));
   const bottom=el("div","card-bottom");
-  if(available&&c.id){bottom.append(link("Explore career",profileURL(c.id)),actionButton(c,"compare"));}
+  if(available&&c.id){bottom.append(link("Explore career",profileURL(c.id)),comparisonView?comparisonRemove(c):actionButton(c,"compare"));}
   else if(match){bottom.append(el("span","muted","Source-backed suggestion"));}
   else {const mark=el("span","pending-status","In review");mark.prepend(icon("clock"));bottom.append(mark);}
   node.append(bottom);return node;
@@ -349,7 +357,7 @@ async function renderCompare(){
   const add=btn("Add career","primary",()=>{if(select.value)toggle(select.value,"compare");},"plus");add.disabled=selected.length>=3||select.options.length===1;
   picker.append(select,add);root.append(picker);
   if(selected.length<2){root.append(el("p","compare-notice",selected.length+" of at least 2 careers selected. You can compare up to three published careers."));
-    if(selected.length){const g=el("div","career-grid");selected.forEach(c=>g.append(card(c)));root.append(g);}
+    if(selected.length){const g=el("div","career-grid");selected.forEach(c=>g.append(card(c,null,true)));root.append(g);}
     else root.append(empty("Choose careers to compare","Add careers here, or select the compare icon from the career directory.","Browse careers","#explore","columns"));return;}
   try{
     const ds=await Promise.all(selected.map(c=>getDetail(c.id)));
@@ -358,10 +366,7 @@ async function renderCompare(){
     ds.forEach(d=>{
       const th=el("th"), heading=el("div","compare-column-heading");
       th.scope="col";
-      const name=meta(d).name, remove=btn("","icon-button compare-remove",()=>toggle(d.id,"compare"),"x");
-      remove.title="Remove "+name+" from comparison";
-      remove.setAttribute("aria-label",remove.title);
-      heading.append(link(name,profileURL(d.id),"text-link",""),remove);
+      heading.append(link(meta(d).name,profileURL(d.id),"text-link",""),comparisonRemove(d,true));
       th.append(heading);hr.append(th);
     });head.append(hr);table.append(head);
     const body=el("tbody");
