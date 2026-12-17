@@ -1,38 +1,66 @@
-# Career Pathway Explorer
+# Pathways — Career Pathway Explorer
 
-Career Pathway Explorer helps undergraduate IT students turn their interests into career options they can research. A student enters an interest such as `network troubleshooting and servers`, reviews up to three suggested pathways, reads why each one matched, and opens the original source behind a claim.
+An interactive career exploration and learning-planning app for undergraduate IT students. Discover career paths based on interests, compare reviewed occupational research, identify topics to practice, and work toward a portfolio project through a personalized roadmap.
 
 **NJIT IS373 · Group Content System**
 
-[Live demo](https://pathways.mohammedhammoudeh.duckdns.org/) · [Hosted verification](#hosted-verification) · [Review 1 Plan](#plan) · [Run locally](#run-locally) · [Frontend prototype](career-pathway/frontend/README.md) · [Review and publishing](#review-and-publishing)
+[Enhanced student demo](https://pathways.fwang-is373.lol/) · [Original group-hosted demo](https://pathways.mohammedhammoudeh.duckdns.org/) · [Run locally](#run-locally) · [Architecture](#how-it-works) · [Review and publishing](#review-and-publishing) · [Original course plan](#plan-historical-project-record)
+
+## Student experience
+
+- **Discover:** enter interests or use the guided activity and optional work-preference questions. See up to three ranked, source-backed search matches with explanations; preference reflections do not alter the ranking.
+- **Explore:** browse and filter six published career pathways: Software Developer, SOC Analyst, Data Analyst, Cloud Engineer, IT Support Specialist, and Network Administrator.
+- **Career profiles:** read reviewed duties, education, pay, employment outlook, attribution, occupational limitations, and original citations. Illustrative workdays and learning suggestions are distinguished from sourced occupational claims.
+- **Compare:** select up to three careers, view their education and outlook, compare starter skills and project ideas, and inspect the underlying evidence.
+- **My roadmap:** save careers, choose an active plan, track eight career-specific research and project steps, and see the next unfinished milestone. A shared 22-topic, four-level self-reported skills inventory connects to supplemental resources and practice suggestions.
+- **Saved careers:** resume a roadmap, track progress, save optional public project links, export/import a local JSON backup, or print the selected roadmap.
+
+Progress stays in the browser; no accounts or additional backend services are required. Recommendations are research starting points, not aptitude assessments, hiring requirements, or guarantees of employment. Pay and outlook retain the original reference periods and occupational caveats.
 
 ## Team contributions
 
-| Member | System contribution | Career pathways | Independent review |
-| --- | --- | --- | --- |
-| Mohamad Hammoudeh | Registers original sources, builds the content importer and TF-IDF match API, and maintains backend hosting. | SOC Analyst and IT Support | Fangze reviews sources and import. Edgar reviews the API integration. |
-| Edgar Ojeda | Builds student search, result explanations, and source links, and checks keyboard and phone usability. | Network and Computer Systems Administrator and Software Developer | Mohamad reviews the API integration. Fangze reviews content and accessibility. |
-| Fangze Wang | Defines the GitHub pull-request review and publishing workflow, citation checklist, and review evidence. | Data Analyst and Cloud Engineer | Edgar reviews the workflow and content. Mohamad reviews source and import compatibility. |
+| Member | System contribution | Career pathways |
+| --- | --- | --- |
+| Mohamad Hammoudeh | Original source registration, content importer, TF-IDF match API, and backend hosting. | SOC Analyst and IT Support |
+| Edgar Ojeda | Original student search, result explanations, source navigation, usability checks, and incidental single-term matching safeguard. | Network and Computer Systems Administrator and Software Developer |
+| Fangze Wang | Editorial review and publication workflow, citation checks, independent backup deployment, final integration, and dashboard/learning-workspace enhancements. | Data Analyst and Cloud Engineer |
 
-## How a source reaches the student
+The enhanced frontend builds on the original team system and preserves its source records, reviewed material, matching engine, publication rules, and original commit history. See [final integration](docs/final-integration.md) and [the original course plan](#plan-historical-project-record) for ownership and historical review evidence.
 
-1. **Register the source.** The manifest records the publisher, original URL, reuse terms, and date checked. Current career sources come from the U.S. Bureau of Labor Statistics (BLS). [Backend source manifest](https://github.com/edgaroj52218/is373-group-content-system/blob/main/sources/manifest.json) · [Career source register](career-pathway/sources.md)
-2. **Write and review a pathway.** Factual sections cite registered source IDs. Authors label personal experience and judgments. A teammate checks the occupation, wording, figures, dates, reuse terms, and links in a pull request.
-3. **Import and match.** The importer validates citations and publication metadata, then stores section-level TF-IDF vectors in SQLite. The API ranks published pathways by their best-matching section and returns up to three results. The current threshold is 0.06 cosine similarity.
-4. **Explain and link.** The API returns a matched section, cited facts, and original source links. The integrated student-facing interface displays a short matching explanation and original source links. Frontend integration was merged in [PR #4](https://github.com/edgaroj52218/is373-group-content-system/pull/4).
+## How it works
+
+```text
+Registered BLS sources + independently reviewed Markdown
+                      |
+              Citation-validating importer
+                      |
+             SQLite section-level TF-IDF index
+                      |
+            FastAPI match / catalog / profile API
+                      |
+           Responsive vanilla HTML, CSS, JavaScript
+                      |
+      Browser-local saved careers, skills and roadmaps
+```
+
+1. **Register the source:** the [manifest](sources/manifest.json) tracks publishers, URLs, reuse terms, and date checked. Current occupational sources come from the U.S. Bureau of Labor Statistics (BLS).
+2. **Review the content:** each factual section cites registered source IDs. Authors label judgments and experience separately; an independent teammate reviews the content before publication.
+3. **Import and rank:** the importer validates citations and publication metadata, storing section-level TF-IDF vectors in SQLite. Cosine similarity ranks pathways by their best-matching section (threshold 0.06); the matcher excludes unpublished and weakly relevant results and guards against incidental single-term prose matches.
+4. **Explain and explore:** the API returns the matched section, overlapping interest terms, cited facts and original links. The student interface exposes the reviewed profiles, comparison and planning tools without modifying the retrieval corpus.
 
 ## Review and publishing
 
-Pathway pages use `status` and `reviewer` fields. Drafts can be reviewed in GitHub, and the matcher returns only `published` pages. Publication requires a reviewer other than the author. The author and reviewer use the pull request to record evidence, revisions, and the decision before the merged content is imported for the hosted site.
+Pathway Markdown under [pathways/](pathways/) uses `status` and `reviewer` fields. Publication requires a reviewer other than the author. All six current pathway documents have independent reviewer metadata and publication status recorded in the integrated branch; the original drafts remain preserved. The importer enforces citation and publication checks.
 
-- **Publishing example.** The IT Support pathway was reviewed and marked published in Git. A hosted student search on December 9 returned IT Support; the exact deployed revision and import record still need verification. [IT Support PR](https://github.com/edgaroj52218/is373-group-content-system/pull/1)
-- **Editorial workflow.** Use the pull-request template to record citation checks, independent review, and publication evidence. The Data Analyst and Cloud Engineer drafts document how their titles relate to broader BLS occupations. [Content review workflow](docs/content-review.md) · [Editorial workflow PR](https://github.com/edgaroj52218/is373-group-content-system/pull/2)
+- [Content review workflow](docs/content-review.md)
+- [Final integration and independent-review record](docs/final-integration.md)
+- [Original source register](career-pathway/sources.md)
+- [IT Support publication PR](https://github.com/edgaroj52218/is373-group-content-system/pull/1)
+- [Editorial workflow PR](https://github.com/edgaroj52218/is373-group-content-system/pull/2)
 
 ## Run locally
 
-### Backend
-
-From a checkout that includes the backend files, run these commands at the repository root.
+From the repository root (Python 3.12 recommended):
 
 ```sh
 python -m pip install -r requirements.txt
@@ -41,27 +69,43 @@ python -m app.importer
 python -m uvicorn app.main:app --reload
 ```
 
-Open the [local student interface](http://127.0.0.1:8000/) or the [local backend test page](http://127.0.0.1:8000/try). The `GET /api/match?q=...` endpoint returns `interests`, `results`, `matches`, and `message`. A result includes the matched section, cited facts, and source links. Use synthetic interests for testing.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) for the full student experience. The [API test page](http://127.0.0.1:8000/try) and [OpenAPI documentation](http://127.0.0.1:8000/docs) are also available.
 
-The configured deployment uses Traefik on the course droplet. Run the hosted smoke check from Bash with `bash scripts/hosted-check.sh https://pathways.mohammedhammoudeh.duckdns.org`. A hosted frontend smoke test has succeeded; exact deployed revision and broader verification remain outstanding. [Hosted backend test page](https://pathways.mohammedhammoudeh.duckdns.org/try) · [Smoke-check script](https://github.com/edgaroj52218/is373-group-content-system/blob/main/scripts/hosted-check.sh)
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/match?q=...` | Ranked published matches, explanations, and citations |
+| `GET /api/catalog` | Career directory; unpublished entries expose only title, ID, and status |
+| `GET /api/pathways/{id}` | Independently published profile sections with citations |
+| `GET /api/import-record` | Imported content and publication counts |
+| `GET /api/chunks/{chunk_id}` | Source trace and section vector metadata |
+| `GET /api/sources` | Registered source records |
+| `GET /health` | Service health |
 
-### Frontend prototype
+The existing [Dockerfile](Dockerfile) and [Compose configuration](compose.yaml) support deployment via Traefik. The original Compose configuration is tied to the original group host and its external proxy network; the enhanced backup deployment has separate host configuration. Deploy deliberately rather than assuming a GitHub merge updates either host.
 
-The standalone [frontend prototype](career-pathway/frontend/README.md) includes launch instructions and an isolated Playwright test. The fixture uses a proposed `matches` and `reason` structure. The integrated backend now also provides `matches` for the student interface. The standalone prototype instructions and isolated tests remain useful; live source navigation still needs verification.
+## Verification
+
+GitHub Actions runs the Python tests and real Chromium/Playwright dashboard checks. The [latest tested application revision](https://github.com/edgaroj52218/is373-group-content-system/actions/runs/50149931321) passed both jobs on December 17, 2026, including desktop/mobile navigation, published-content gates, search and comparison, local progress and skill migration, project tracking, and backup import/export. The browser workflow also captures desktop and mobile previews of the imported published-state dashboard.
+
+To run browser checks locally:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python career-pathway/tests/dashboard_check.py
+```
+
+[Frontend guide](career-pathway/frontend/README.md) · [Automated workflows](https://github.com/edgaroj52218/is373-group-content-system/actions) · [Course checks](career-pathway/checks.md)
 
 ## Hosted verification
 
-**December 9, 2026 — Fangze Wang**
+The prior December 9, 2026 hosted check verified the original search form and IT Support result for `fixing computers and helping people`. The incidental `walking` match was recorded in [issue #5](https://github.com/edgaroj52218/is373-group-content-system/issues/5); the later integrated matching safeguard and regression checks address that limitation. The December 17 enhancement is independently tested in CI; the exact revision running on each host must be verified after deployment. Automated tests do not substitute for user testing with actual students.
 
-| Check | Observed result |
-| --- | --- |
-| Open the public student interface | Loaded the interest form. |
-| Search `fixing computers and helping people` | Returned one IT Support / Computer user support specialist pathway with a skills-and-qualities explanation and a BLS Computer Support Specialists link. |
-| Search `walking` | Returned an incidental IT Support match; reported in [issue #5](https://github.com/edgaroj52218/is373-group-content-system/issues/5). |
+Use only synthetic/general interests in tests. GET query strings may appear in server/proxy logs. Personal planning data, optional project links, and JSON backups are processed locally in the browser. Avoid entering sensitive information or private project links.
 
-These observations establish that the hosted search works for one relevant query and identify a relevance limitation. They do not establish that the linked source was opened, all pathways are published, or the full acceptance suite passed. The six-reviewed-page scope remains a team target. Further checks include source trace, unrelated queries, keyboard and phone usability, deployed revision, and a retest of issue #5 after any fix.
+## Plan (historical project record)
 
-## Plan
+The original Review 1 plan below is preserved for course evidence. Its pending items and planned scope describe the project's state at the time, not the current release.
 
 **Review 1 · Educational content publishing · Revised December 6, 2026**
 
