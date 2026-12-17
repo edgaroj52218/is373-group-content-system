@@ -260,7 +260,15 @@ async function renderCompare(){
     const ds=await Promise.all(selected.map(c=>getDetail(c.id)));
     if(token!==compareBuild||state.page!=="compare")return;
     const wrap=el("div","compare-wrap"),table=el("table","comparison-table"),head=el("thead"),hr=el("tr");hr.append(el("th","","Career"));
-    ds.forEach(d=>{const th=el("th");th.append(link(meta(d).name,profileURL(d.id),"text-link",""),btn("Remove","icon-button",()=>toggle(d.id,"compare"),"x"));hr.append(th);});head.append(hr);table.append(head);
+    ds.forEach(d=>{
+      const th=el("th"), heading=el("div","compare-column-heading");
+      th.scope="col";
+      const name=meta(d).name, remove=btn("","icon-button compare-remove",()=>toggle(d.id,"compare"),"x");
+      remove.title="Remove "+name+" from comparison";
+      remove.setAttribute("aria-label",remove.title);
+      heading.append(link(name,profileURL(d.id),"text-link",""),remove);
+      th.append(heading);hr.append(th);
+    });head.append(hr);table.append(head);
     const body=el("tbody");
     for(const [label,pattern] of [["Role and duties",/overview|what the job|what the role|responsibilit/i],["Skills and interests",/skills|interest|might fit|might enjoy/i],["Education",/education/i],["Pay and outlook",/pay|salary|outlook/i],["Preparation",/preparation|try this|experience/i],["Occupational limitations",/limitations/i]]){
       const row=el("tr"),th=el("th","",label);th.scope="row";row.append(th);

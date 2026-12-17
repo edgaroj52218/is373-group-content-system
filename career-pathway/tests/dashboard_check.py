@@ -71,6 +71,12 @@ with tempfile.TemporaryDirectory() as temp:
             page.locator('a[data-page="compare"]').click()
             expect(page.locator(".comparison-table")).to_be_visible()
             expect(page.locator(".comparison-table thead")).to_contain_text("Cloud Engineer")
+            remove = page.get_by_role("button", name="Remove Cloud Engineer from comparison")
+            expect(remove).to_be_visible()
+            assert remove.inner_text().strip() == ""
+            assert remove.bounding_box()["width"] <= 40
+            remove.click()
+            expect(page.locator(".comparison-table")).to_have_count(0)
             page.locator('a[data-page="discover"]').click()
             page.locator("#assessment-open").click()
             page.locator("#assessment-options input").first.check()
