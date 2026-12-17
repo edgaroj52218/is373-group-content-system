@@ -164,18 +164,28 @@ def match(db: Path, interests: str, k: int = 3) -> list[dict]:
         q = {t: x / norm for t, x in q.items()}
         best: dict[str, dict] = {}
         for r in conn.execute(
-            "SELECT c.*, p.title, p.reviewer FROM chunks c JOIN pathways p ON p.id=c.pathway_id "
+            "SELECT c.*, p.title, p.tags, p.reviewer "
+            "FROM chunks c JOIN pathways p ON p.id=c.pathway_id "
             "WHERE p.status='published'"
         ):
             v = json.loads(r["vector"])
-            score = round(sum(x * v.get(t, 0.0) for t, x in q.items()), 3)
+            shared_terms = [term for term in q if term in v]
+            score = round(sum(q[term] * v[term] for term in shared_terms), 3)
+            if score < MIN_SCORE:
+                continue
+            # A lone term needs support from the pathway's title or curated tags.
+            if len(shared_terms) == 1 and shared_terms[0] not in tokens(f"{r['title']} {r['tags']}"):
+                continue
             if score > best.get(r["pathway_id"], {}).get("score", -1):
                 best[r["pathway_id"]] = {
                     "pathway_id": r["pathway_id"], "title": r["title"], "reviewer": r["reviewer"],
                     "score": score, "matched_chunk": r["id"], "matched_heading": r["heading"],
-                    "matched_text": r["text"], "matched_kind": r["kind"]}
+                    "matched_text": r["text"], "matched_kind": r["kind"],
+                    "matched_terms": list(dict.fromkeys(
+                        word.lower() for word in re.findall(r"[a-z0-9]+", interests.lower())
+                        if set(tokens(word)) & set(shared_terms)))}
         ranked = sorted(best.values(), key=lambda x: x["score"], reverse=True)
-        out = [r for r in ranked if r["score"] >= MIN_SCORE][:k]
+        out = ranked[:k]
         for r in out:
             facts = conn.execute(
                 "SELECT heading, text, cites FROM chunks WHERE pathway_id=? AND kind='sourced'",

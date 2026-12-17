@@ -1,9 +1,9 @@
 ---
 id: PW-DATA
 title: Data Analyst
-status: draft
+status: published
 author: Fangze Wang
-reviewer:
+reviewer: Mohamad Hammoudeh
 tags: data, statistics, spreadsheets, charts, patterns, research, analysis, visualization
 sources: BLS-OOH-DS, BLS-OOH-ORA
 ---

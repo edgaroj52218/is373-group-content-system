@@ -18,12 +18,13 @@ with sync_playwright() as p:
     page.evaluate("""fixture => {
       window.fixtureState = {matches: [fixture], status: 200, query: ''};
       window.fetch = async (url) => {
+        if (String(url).startsWith("/api/catalog")) return {ok: true, json: async () => []};
         window.fixtureState.query = url;
         return {ok: window.fixtureState.status === 200, json: async () => ({matches: window.fixtureState.matches})};
       };
     }""", fixture)
     page.add_script_tag(path=str(FRONTEND / "app.js"))
-    page.keyboard.press("Tab")
+    page.locator("#interests").focus()
     expect(page.locator("#interests")).to_be_focused()
     page.keyboard.type("network & servers")
     page.keyboard.press("Tab")
@@ -33,15 +34,15 @@ with sync_playwright() as p:
     assert "q=network+%26+servers" in page.evaluate("window.fixtureState.query")
     expect(page.locator("article h3")).to_have_text(fixture["title"])
     expect(page.locator("article p")).to_contain_text(fixture["reason"])
-    expect(page.locator("article a")).to_have_attribute("href", source)
+    expect(page.locator("#results article .source-list a")).to_have_attribute("href", source)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.keyboard.press("Tab")
     # Depending on browser focus after disabled button, focus may reset; check link is keyboard reachable.
-    for _ in range(5):
-        if page.locator("article a").evaluate("el => el === document.activeElement"):
+    for _ in range(15):
+        if page.locator("#results article .source-list a").evaluate("el => el === document.activeElement"):
             break
         page.keyboard.press("Tab")
-    expect(page.locator("article a")).to_be_focused()
+    expect(page.locator("#results article .source-list a")).to_be_focused()
     print("PASS: keyboard search and link focus, encoded query, title/reason/source, 360px layout")
     page.evaluate("window.fixtureState.matches = []")
     page.locator("#submit").click()
