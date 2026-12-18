@@ -4,7 +4,7 @@ An interactive career exploration and learning-planning app for undergraduate IT
 
 **NJIT IS373 · Group Content System**
 
-[Enhanced student demo](https://pathways.fwang-is373.lol/) · [Original group-hosted demo](https://pathways.mohammedhammoudeh.duckdns.org/) · [Run locally](#run-locally) · [Architecture](#how-it-works) · [Review and publishing](#review-and-publishing) · [Original course plan](#plan-historical-project-record)
+[Enhanced student demo](https://pathways.fwang-is373.lol/) · [Original group-hosted demo](https://pathways.mohammedhammoudeh.duckdns.org/) · [Run locally](#run-locally) · [Architecture](#how-it-works) · [Review and publishing](#review-and-publishing) · [Improve](#improve) · [Original course plan](#plan-historical-project-record)
 
 ## Student experience
 
@@ -102,6 +102,23 @@ python career-pathway/tests/dashboard_check.py
 The prior December 9, 2026 hosted check verified the original search form and IT Support result for `fixing computers and helping people`. The incidental `walking` match was recorded in [issue #5](https://github.com/edgaroj52218/is373-group-content-system/issues/5); the later integrated matching safeguard and regression checks address that limitation. The December 17 enhancement is independently tested in CI; the exact revision running on each host must be verified after deployment. Automated tests do not substitute for user testing with actual students.
 
 Use only synthetic/general interests in tests. GET query strings may appear in server/proxy logs. Personal planning data, optional project links, and JSON backups are processed locally in the browser. Avoid entering sensitive information or private project links.
+
+## Improve
+
+**Review 4 — peer feedback, change, and verification**
+
+- **Reviewer task:** enter an interest in the student-facing search and assess whether the returned career is relevant. During peer testing, Fangze Wang entered `walking`; the system suggested IT Support because a source passage described walking users through troubleshooting steps. See [issue #5 — original peer observation and acceptance checks](https://github.com/edgaroj52218/is373-group-content-system/issues/5).
+- **Team decision and change:** Edgar Ojeda added a safeguard requiring an isolated matching term to appear in the pathway title or tags, rather than accepting incidental overlap in prose. This retains the explainable TF-IDF matcher, avoids introducing another model, and still permits relevant matches. See [PR #7 — fix and regression tests](https://github.com/edgaroj52218/is373-group-content-system/pull/7).
+- **Verification after the change:** PR #7 reports 20 passing tests, including regressions confirming that `walking` produces no match and `helping people troubleshoot computers` returns IT Support. Subsequent integration preserved the safeguard, and [the December 17 Python and Chromium checks](https://github.com/edgaroj52218/is373-group-content-system/actions/runs/50149931321) passed. These are recorded automated retests; a separate uncoached human retry by the original reviewer is not yet documented.
+- **Limitations:** the safeguard reduces incidental single-term matches but does not establish semantic understanding or universal relevance. Matching suggestions remain research starting points; automated checks are not a substitute for human usability testing.
+
+| Shared evidence | Link |
+| --- | --- |
+| Repository and working demos | [Repository](https://github.com/edgaroj52218/is373-group-content-system) · [Enhanced demo](https://pathways.fwang-is373.lol/) · [Original group demo](https://pathways.mohammedhammoudeh.duckdns.org/) |
+| Setup and architecture | [Run locally](#run-locally) · [How it works](#how-it-works) |
+| Sources and editorial decisions | [Source manifest](sources/manifest.json) · [Review and publishing](#review-and-publishing) · [Independent-review record](docs/final-integration.md) |
+| Checks and changes | [Issue #5](https://github.com/edgaroj52218/is373-group-content-system/issues/5) · [PR #7](https://github.com/edgaroj52218/is373-group-content-system/pull/7) · [Verification](#verification) · [Final enhancement PR #10](https://github.com/edgaroj52218/is373-group-content-system/pull/10) |
+| Individual ownership | [Team contributions](#team-contributions) |
 
 ## Plan (historical project record)
 
